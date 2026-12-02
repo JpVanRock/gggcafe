@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { dugoutCanEdit, requireDugoutPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { pillQuietClass } from "@/components/ui";
-import { formatLongDate, todayISO } from "@/lib/dates";
+import { ActionDisclosure, Badge, EmptyState, pillQuietClass } from "@/components/ui";
+import { addDays, formatDay, formatLongDate, todayISO } from "@/lib/dates";
 import { monthGrid, monthLabel, monthOf, shiftMonth, type EventKind } from "@/lib/dugout";
 import { loadDugoutTeam } from "../data";
 import { NoOwnTeam, TeamPicker } from "../team-picker";
@@ -18,6 +18,9 @@ import { zoomConfigured } from "@/lib/zoom";
 import { recentSinceISO } from "@/lib/video-calls";
 import { callEvents, callRange } from "@/lib/call-events";
 import { callMentorsForTeam } from "@/lib/video-call-data";
+import { loadSignups, signupEvents } from "@/lib/signup-data";
+import { SHEET_STATE_LABEL, rangeLabel, sheetState } from "@/lib/signups";
+import { SignupForm } from "./signup-forms";
 
 export const metadata: Metadata = { title: "Calendar · Coaches Dugout · GGG.Cafe" };
 
@@ -153,7 +156,15 @@ export default async function CalendarPage({ searchParams }: PageProps<"/dugout/
       ])
     : [{ data: null }, { data: [] }, { players: [], mentors: [] }, { data: [] }];
   const calls = (callRows ?? []) as VideoCallRow[];
-  const gridEvents = [...events, ...callEvents((monthCallRows ?? []) as VideoCallRow[], from, to, "coaches")];
+  // parent sign-ups (user, 2026-12-02): this month's on the grid; the list shows the last 30 days and ahead
+  const [monthSignups, signups] = coach
+    ? await Promise.all([loadSignups(supabase, [team.id], from, to), loadSignups(supabase, [team.id], addDays(today, -30), undefined, RECENT_LIMIT)])
+    : [[], []];
+  const gridEvents = [
+    ...events,
+    ...callEvents((monthCallRows ?? []) as VideoCallRow[], from, to, "coaches"),
+    ...signupEvents(monthSignups, (id) => `/dugout/calendar/signups/${id}`),
+  ];
 
   return (
     <div className="flex flex-col gap-6">
@@ -207,6 +218,46 @@ export default async function CalendarPage({ searchParams }: PageProps<"/dugout/
           {editor && coach && <OffseasonForm key={`${team.id}-${offseason?.starts_on}-${offseason?.ends_on}`} teamId={team.id} startsOn={offseason?.starts_on ?? null} endsOn={offseason?.ends_on ?? null} />}
         </OffseasonPanel>
       </CalendarView>
+      {coach && (
+        <section aria-labelledby="parent-signups" className="flex flex-col gap-4 rounded-2xl border border-navy-700 bg-navy-900/70 p-5">
+          <div>
+            <h2 id="parent-signups" className="font-display text-2xl leading-none font-bold tracking-wide text-highlight uppercase">
+              Parent sign-ups
+            </h2>
+            <p className="mt-2 text-sm text-muted">
+              A block of time on the calendar, split into slots: meetings, evaluations, lessons. Each family takes one time per player, first come,
+              first served, from their family page or the link you send. Parents see it on their calendar too.
+            </p>
+          </div>
+          {editor && (
+            <ActionDisclosure label="New sign-up" open={signups.length === 0}>
+              <SignupForm teamId={team.id} today={today} />
+            </ActionDisclosure>
+          )}
+          {signups.length ? (
+            <ul className="divide-y divide-navy-700">
+              {signups.map((s) => {
+                const state = sheetState(s.on_date, s.open, today);
+                return (
+                  <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
+                    <div className="min-w-0">
+                      <Link href={`/dugout/calendar/signups/${s.id}`} className="font-semibold break-words text-link hover:underline">
+                        {s.title}
+                      </Link>
+                      <p className="text-sm text-muted">
+                        {formatDay(s.on_date)} · {rangeLabel(s.starts, s.ends)} · {s.slots.length - s.open} of {s.slots.length} taken
+                      </p>
+                    </div>
+                    <Badge tone={state === "open" ? "neon" : state === "full" ? "pink" : "neutral"}>{SHEET_STATE_LABEL[state]}</Badge>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <EmptyState>No sign-ups in the last 30 days or ahead.</EmptyState>
+          )}
+        </section>
+      )}
       {coach && (
         <section aria-labelledby="video-calls" className="flex flex-col gap-4 rounded-2xl border border-navy-700 bg-navy-900/70 p-5">
           <div>

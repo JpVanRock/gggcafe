@@ -3,7 +3,8 @@
 
 // email.error_alert (user, 2026-11-14): a new error, or one back after it was resolved, emails the admins
 // email.mentor_message (user, 2026-11-23): a message in a mentor's conversation with a player's parents
-export const JOB_KINDS = ["email.video_call", "zoom.delete_meeting", "email.error_alert", "email.mentor_message"] as const;
+// email.signup_sheet (user, 2026-12-02): a coach emails the team's parents the link to a sign-up
+export const JOB_KINDS = ["email.video_call", "zoom.delete_meeting", "email.error_alert", "email.mentor_message", "email.signup_sheet"] as const;
 export type JobKind = (typeof JOB_KINDS)[number];
 
 export function isJobKind(value: unknown): value is JobKind {
@@ -21,17 +22,54 @@ export function jobPayload(
   | { callId: string; meetingId: string }
   | { fingerprint: string }
   | { messageId: string }
+  | { sheetId: string; sender: string }
   | null {
   if (!payload || typeof payload !== "object") return null;
   const p = payload as Record<string, unknown>;
   if (kind === "email.error_alert") return typeof p.fingerprint === "string" && /^[0-9a-f]{16}$/.test(p.fingerprint) ? { fingerprint: p.fingerprint } : null;
   if (kind === "email.mentor_message") return typeof p.message_id === "string" && UUID.test(p.message_id) ? { messageId: p.message_id } : null;
+  if (kind === "email.signup_sheet") {
+    if (typeof p.sheet_id !== "string" || !UUID.test(p.sheet_id)) return null;
+    return { sheetId: p.sheet_id, sender: typeof p.sender === "string" && p.sender.trim() ? p.sender.trim().slice(0, 80) : "Your coach" };
+  }
   if (typeof p.call_id !== "string" || !UUID.test(p.call_id)) return null;
   if (kind === "email.video_call") return p.event === "booked" || p.event === "cancelled" ? { callId: p.call_id, event: p.event } : null;
   return typeof p.meeting_id === "string" && /^[0-9]{9,12}$/.test(p.meeting_id) ? { callId: p.call_id, meetingId: p.meeting_id } : null;
 }
 
 const escape = (value: string) => value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+/**
+ * A sign-up's link, emailed to the team's parents by a coach (user, 2026-12-02). `when` is already written out
+ * ("Tue, Dec 9 · 6:00–8:00 PM"); `url` is the sign-up page, where they pick a time. One email per parent.
+ */
+export function signupSheetEmail(s: {
+  sender: string;
+  team: string;
+  title: string;
+  when: string;
+  slotMinutes: number;
+  openSlots: number;
+  location: string | null;
+  notes: string | null;
+  url: string;
+}): { subject: string; text: string; html: string } {
+  const subject = `Pick a time: ${s.title} (${s.team})`.slice(0, 120);
+  const lines = [
+    `${s.sender} opened a sign-up for ${s.team} on GGG.Cafe.`,
+    `What: ${s.title}`,
+    `When: ${s.when}, in ${s.slotMinutes}-minute slots`,
+    ...(s.location ? [`Where: ${s.location}`] : []),
+    `Each family picks one time per player, first come, first served. ${s.openSlots} time${s.openSlots === 1 ? " is" : "s are"} still open.`,
+  ];
+  const notes = s.notes ? `<p style="margin:16px 0;padding-left:12px;border-left:3px solid #FE1F7C">${escape(s.notes).replace(/\n/g, "<br>")}</p>` : "";
+  const outro = "Replies to this email aren't read; ask your coach directly.";
+  return {
+    subject,
+    text: [...lines, ...(s.notes ? [s.notes] : []), `Pick your time: ${s.url}`, outro].join("\n\n"),
+    html: `${lines.map((l) => `<p>${escape(l)}</p>`).join("")}${notes}<p><a href="${escape(s.url)}">Pick your time</a></p><p>${escape(outro)}</p>`,
+  };
+}
 
 /**
  * A message in a mentor's conversation with a player's parents (user, 2026-11-23): the mentor's goes to her parents,

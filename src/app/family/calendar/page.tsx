@@ -11,6 +11,8 @@ import { TeamPicker, pickTeam } from "@/app/(staff)/dugout/team-picker";
 import { FamilyHeader } from "../header";
 import { VIDEO_CALL_COLUMNS, type VideoCallRow } from "@/components/video-calls";
 import { callEvents, callRange } from "@/lib/call-events";
+import { loadSignups, signupEvents } from "@/lib/signup-data";
+import { signupPath } from "@/lib/signups";
 
 export const metadata: Metadata = { title: "Calendar · GGG.Cafe" };
 
@@ -65,7 +67,7 @@ async function FamilyCalendar({ searchParams }: Pick<PageProps<"/family/calendar
   const days = monthGrid(month);
   const [from, to] = [days[0], days[days.length - 1]];
   const [callFrom, callTo] = callRange(from, to);
-  const [eventsResult, gamesResult, phasesResult, callsResult] = await Promise.all([
+  const [eventsResult, gamesResult, phasesResult, callsResult, signups, { data: childIds }] = await Promise.all([
     supabase
       .from("team_events")
       .select("id, kind, title, event_date, start_time, end_time, location, notes, series_id")
@@ -83,6 +85,9 @@ async function FamilyCalendar({ searchParams }: Pick<PageProps<"/family/calendar
     supabase.from("training_phases").select("name, kind, starts_on, ends_on").eq("team_id", team.id).lte("starts_on", to).gte("ends_on", from),
     // her video calls on this team (parents read their daughters' calls)
     supabase.from("video_calls").select(VIDEO_CALL_COLUMNS).eq("team_id", team.id).gte("starts_at", callFrom).lte("starts_at", callTo).order("starts_at"),
+    // parent sign-ups (user, 2026-12-02), each naming the family's own times
+    loadSignups(supabase, [team.id], from, to),
+    supabase.rpc("my_child_ids"),
   ]);
   const teamEvents: CalEvent[] = (eventsResult.data ?? []).map((e) => ({
     id: e.id,
@@ -98,7 +103,11 @@ async function FamilyCalendar({ searchParams }: Pick<PageProps<"/family/calendar
     byline: null,
     planId: null,
   }));
-  const events = [...teamEvents, ...callEvents((callsResult.data ?? []) as VideoCallRow[], from, to, "family")];
+  const events = [
+    ...teamEvents,
+    ...callEvents((callsResult.data ?? []) as VideoCallRow[], from, to, "family"),
+    ...signupEvents(signups, signupPath, new Set((childIds ?? []) as string[])),
+  ];
   const games: CalGame[] = (gamesResult.data ?? []).map((g) => {
     const home = g.home_team_id === team.id;
     const opponent = home ? g.away : g.home;

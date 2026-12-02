@@ -3,7 +3,7 @@
 import { sampleDataEnabled } from "@/lib/supabase/sample/enabled";
 import { LiveUpdates } from "./live-updates";
 
-export function Live(props: { table: "mentor_messages" | "video_call_messages"; column: string; value: string }) {
+export function Live(props: { table: "mentor_messages" | "video_call_messages" | "signup_slots"; column: string; value: string }) {
   if (sampleDataEnabled()) return null;
   return <LiveUpdates {...props} />;
 }

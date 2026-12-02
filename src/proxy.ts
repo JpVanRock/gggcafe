@@ -54,7 +54,10 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
   if (!signedIn && PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) {
-    return redirectKeepingCookies(request, response, "/login");
+    // back to the page they asked for after signing in (user, 2026-12-02: an emailed sign-up link); the home pages
+    // need no note, sign-in sends each account home
+    const next = path === "/dashboard" ? "" : `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+    return redirectKeepingCookies(request, response, "/login", next);
   }
   if (signedIn && (path === "/login" || path === "/register")) {
     return redirectKeepingCookies(request, response, "/dashboard");

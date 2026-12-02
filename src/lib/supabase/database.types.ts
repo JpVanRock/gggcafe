@@ -4864,6 +4864,110 @@ export type Database = {
         }
         Relationships: []
       }
+      signup_sheets: {
+        Row: {
+          id: string
+          team_id: string
+          title: string
+          on_date: string
+          starts: string
+          ends: string
+          slot_minutes: number
+          location: string | null
+          notes: string | null
+          emailed_at: string | null
+          created_by: string | null
+          created_at: string
+          updated_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          team_id: string
+          title: string
+          on_date: string
+          starts: string
+          ends: string
+          slot_minutes: number
+          location?: string | null
+          notes?: string | null
+          emailed_at?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          team_id?: string
+          title?: string
+          on_date?: string
+          starts?: string
+          ends?: string
+          slot_minutes?: number
+          location?: string | null
+          notes?: string | null
+          emailed_at?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "signup_sheets_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      signup_slots: {
+        Row: {
+          id: string
+          sheet_id: string
+          starts: string
+          ends: string
+          player_id: string | null
+          booked_by: string | null
+          booked_at: string | null
+        }
+        Insert: {
+          id?: string
+          sheet_id: string
+          starts: string
+          ends: string
+          player_id?: string | null
+          booked_by?: string | null
+          booked_at?: string | null
+        }
+        Update: {
+          id?: string
+          sheet_id?: string
+          starts?: string
+          ends?: string
+          player_id?: string | null
+          booked_by?: string | null
+          booked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "signup_slots_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "signup_slots_sheet_id_fkey"
+            columns: ["sheet_id"]
+            isOneToOne: false
+            referencedRelation: "signup_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       skill_evaluations: {
         Row: {
           id: string
@@ -6472,6 +6576,7 @@ export type Database = {
       admin_view_parent: { Args: { p_user: string | null }; Returns: Json }
       allow_password_reset: { Args: { p_email: string | null }; Returns: boolean }
       answer_team_quiz: { Args: { p_player_id: string | null; p_question_id: string | null; p_chosen: number | null }; Returns: { is_correct: boolean; correct_index: number; explanation: string }[] }
+      book_signup_slot: { Args: { p_slot_id: string | null; p_player_id: string | null }; Returns: undefined }
       book_video_call: { Args: { p_team_id: string | null; p_player_ids: string[] | null; p_host_name: string | null; p_topic: string | null; p_starts_at: string | null; p_minutes: number | null; p_zoom_meeting_id: string | null; p_calendars: string[] | null; p_mentor_ids?: string[] | null }; Returns: string }
       change_authors: { Args: { p_user_ids: string[] | null }; Returns: { user_id: string; name: string }[] }
       claim_my_daughter: { Args: { p_player_id: string | null }; Returns: string }
@@ -6480,6 +6585,7 @@ export type Database = {
       decide_mentor_link: { Args: { p_link_id: string | null; p_approve: boolean | null }; Returns: undefined }
       decide_staff_request: { Args: { p_user_id: string | null; p_approve: boolean | null }; Returns: undefined }
       drain_logs: { Args: { p_secret: string | null; p_lines: Json | null }; Returns: number }
+      email_signup_sheet: { Args: { p_sheet_id: string | null }; Returns: number }
       error_summary: { Args: { p_days?: number | null }; Returns: { fingerprint: string; source: string; name: string; message: string; route: string; digest: string; count: number; first_seen: string; last_seen: string; resolved_at: string }[] }
       finish_iq_level: { Args: { p_attempt_id: string | null }; Returns: { correct: number; total: number; passed: boolean; award_earned: boolean }[] }
       finish_scorebook_game: { Args: { p_run_id: string | null; p_line: Json | null }; Returns: { line_ok: boolean; passed: boolean; first_try: number; award_earned: boolean; all_ten_earned: boolean }[] }
@@ -6490,6 +6596,7 @@ export type Database = {
       jobs_fail: { Args: { p_secret: string | null; p_id: number | null; p_error: string | null }; Returns: undefined }
       jobs_finish: { Args: { p_secret: string | null; p_id: number | null; p_outcome?: string | null; p_note?: string | null }; Returns: undefined }
       jobs_mentor_message_email: { Args: { p_secret: string | null; p_message_id: string | null }; Returns: { recipients: string[]; author_role: string; author_name: string; mentor_name: string; player_first: string; player_id: string; body: string }[] }
+      jobs_signup_sheet_email: { Args: { p_secret: string | null; p_sheet_id: string | null }; Returns: { recipients: string[]; team_name: string; title: string; on_date: string; starts: string; ends: string; slot_minutes: number; location: string; notes: string; open_slots: number }[] }
       jobs_summary: { Args: Record<PropertyKey, never>; Returns: { kind: string; waiting: number; done: number; skipped: number; dead: number; retrying: number; last_error: string; last_error_at: string }[] }
       jobs_video_call_email: { Args: { p_secret: string | null; p_call_id: string | null }; Returns: { recipients: string[]; player_first: string; host_name: string; host_kind: string; topic: string; starts_at: string; minutes: number; cancelled: boolean }[] }
       jobs_video_call_mentor_email: { Args: { p_secret: string | null; p_call_id: string | null }; Returns: { email: string; mentor_name: string; player_first: string; group_size: number; host_name: string; topic: string; starts_at: string; minutes: number; cancelled: boolean }[] }
@@ -6520,6 +6627,7 @@ export type Database = {
       rate_limit_hit: { Args: { p_bucket: string | null; p_max: number | null; p_window_seconds: number | null }; Returns: boolean }
       record_iq_answer: { Args: { p_player_id: string | null; p_question_id: string | null; p_chosen: number | null; p_attempt_id?: string | null; p_review_of?: string | null; p_hint_used?: boolean | null }; Returns: { correct: boolean; correct_index: number; explanation: string }[] }
       reimburse_coach_expenses: { Args: { p_ids: string[] | null; p_paid_on: string | null; p_from_team_funds: boolean | null }; Returns: undefined }
+      release_signup_slot: { Args: { p_slot_id: string | null }; Returns: undefined }
       rematch_parent_link: { Args: { p_link_id: string | null; p_child_name: string | null }; Returns: Database["public"]["Enums"]["parent_link_status"] }
       report_error: { Args: { p_secret: string | null; p_fingerprint: string | null; p_source: string | null; p_name: string | null; p_message: string | null; p_route?: string | null; p_digest?: string | null }; Returns: undefined }
       request_mentor: { Args: { p_code: string | null; p_player_name: string | null }; Returns: string }

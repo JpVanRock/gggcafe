@@ -27,8 +27,10 @@ export type CalEvent = {
   /** "Added by JP" / "Changed by JP" */
   byline: string | null;
   planId: string | null;
-  /** a video call (user, 2026-11-14): its page, and it isn't edited here */
+  /** a video call (user, 2026-11-14) or a parent sign-up (2026-12-02): its page, and it isn't edited here */
   href?: string | null;
+  /** what the link to that page says ("Open the call" by default) */
+  hrefLabel?: string;
 };
 export type CalGame = { id: string; date: string; start: string | null; label: string; place: string | null };
 
@@ -259,7 +261,7 @@ export function CalendarView({
           ]}
         />
         <Link href={e.href} className="self-start text-sm font-semibold text-link hover:underline">
-          Open the call →
+          {e.hrefLabel ?? "Open the call"} →
         </Link>
       </div>
     ) : canEdit ? (

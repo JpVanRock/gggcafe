@@ -13,7 +13,7 @@ import { browserClient } from "@/lib/supabase/lazy-client";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const POLL_MS = 30_000;
 
-export function LiveUpdates({ table, column, value }: { table: "mentor_messages" | "video_call_messages"; column: string; value: string }) {
+export function LiveUpdates({ table, column, value }: { table: "mentor_messages" | "video_call_messages" | "signup_slots"; column: string; value: string }) {
   const router = useRouter();
   useEffect(() => {
     if (!UUID.test(value) || !/^[a-z_]+$/.test(column)) return;

@@ -7,11 +7,12 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { requireSupabaseConfig } from "@/lib/supabase/env";
-import { APP_TIME_ZONE } from "@/lib/dates";
+import { APP_TIME_ZONE, formatDay } from "@/lib/dates";
 import { emailConfigured, sendEmail } from "@/lib/email";
 import { formatCallTime } from "@/lib/video-calls";
 import { deleteZoomMeeting, zoomConfigured } from "@/lib/zoom";
-import { errorAlertEmail, isJobKind, jobPayload, mentorCallEmail, mentorMessageEmail, videoCallEmail } from "@/lib/jobs/rules";
+import { errorAlertEmail, isJobKind, jobPayload, mentorCallEmail, mentorMessageEmail, signupSheetEmail, videoCallEmail } from "@/lib/jobs/rules";
+import { rangeLabel, signupPath } from "@/lib/signups";
 import { reportError } from "@/lib/errors";
 import { logAndKeep } from "@/lib/log-drain";
 
@@ -153,6 +154,32 @@ async function runOne(db: Db, secret: string, origin: string, kind: string, payl
       url: toParents ? `${origin}/family/mentors?player=${m.player_id}` : `${origin}/mentor/messages?player=${m.player_id}&with=parents`,
     });
     for (const to of m.recipients) {
+      const sent = await sendEmail({ to: [to], ...email });
+      if (sent.error) throw new Error(sent.error);
+    }
+    return { outcome: "done" };
+  }
+
+  // a sign-up's link, to the parents of the team's current players (user, 2026-12-02): one email per parent
+  if (kind === "email.signup_sheet" && "sheetId" in job) {
+    if (!emailConfigured()) return { outcome: "skipped", why: "Email isn't set up (RESEND_API_KEY, EMAIL_FROM)." };
+    const { data, error } = await db.rpc("jobs_signup_sheet_email", { p_secret: secret, p_sheet_id: job.sheetId });
+    if (error) throw new Error(`Couldn't read the sign-up: ${error.message}`);
+    const s = data?.[0];
+    if (!s) return { outcome: "skipped", why: "The sign-up was removed." };
+    if (!s.recipients.length) return { outcome: "skipped", why: "No approved parent of a current player has an email." };
+    const email = signupSheetEmail({
+      sender: job.sender,
+      team: s.team_name,
+      title: s.title,
+      when: `${formatDay(s.on_date)} · ${rangeLabel(s.starts, s.ends)}`,
+      slotMinutes: s.slot_minutes,
+      openSlots: s.open_slots,
+      location: s.location,
+      notes: s.notes,
+      url: `${origin}${signupPath(job.sheetId)}`,
+    });
+    for (const to of s.recipients) {
       const sent = await sendEmail({ to: [to], ...email });
       if (sent.error) throw new Error(sent.error);
     }

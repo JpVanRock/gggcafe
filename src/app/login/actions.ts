@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isPlayerLoginEmail, signInEmail } from "@/lib/player-logins";
+import { safeNext } from "@/lib/safe-next";
 
 export type SignInState = { error: string | null; email: string };
 
@@ -52,6 +53,8 @@ export async function signIn(
         : role === "player" || isPlayerLoginEmail(data.user?.email)
           ? "/me"
           : "/dashboard";
+  // a page they were sent here from (a sign-up link; user, 2026-12-02): there, when it's one of ours. A page that
+  // isn't theirs sends them home from there.
   // Must stay outside any try/catch: redirect() works by throwing.
-  redirect(home);
+  redirect(safeNext(formData.get("next")) ?? home);
 }

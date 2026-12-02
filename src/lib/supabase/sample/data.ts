@@ -406,6 +406,27 @@ const video_calls: Row[] = [
   { id: id("a0ca11", 3), team_id: T.us, player_id: maya, host_id: U.admin, host_kind: "mentor", host_name: "Coach Sample", topic: "Spin drills", starts_at: "2026-12-02T00:00:00Z", minutes: 30, zoom_meeting_id: "81000000103", cancelled_at: "2026-11-12T20:00:00Z", cancelled_by: U.admin, created_at: "2026-11-12T19:20:00Z", calendars: ["player", "family", "coaches"], group_size: 1 },
 ];
 
+// parent sign-ups (user, 2026-12-02): parent meetings a few days from whenever the sample runs, 6:00-8:00 PM in
+// 15-minute slots; Maya's family (the sample admin) took 6:15, Avery's 6:00, and Emma still needs a time. One from
+// last week is over.
+const signupDay = (days: number) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+const SU = { meetings: id("a5f100", 1), evals: id("a5f100", 2) };
+const signup_sheets: Row[] = [
+  { id: SU.meetings, team_id: T.us, title: "Parent meetings", on_date: signupDay(5), starts: "18:00:00", ends: "20:00:00", slot_minutes: 15, location: "Field house", notes: "Ten minutes on her winter plan and five for your questions.", emailed_at: "2026-12-01T18:00:00Z", created_by: U.admin, created_at: "2026-12-01T17:00:00Z", updated_by: U.admin, updated_at: "2026-12-01T17:00:00Z" },
+  { id: SU.evals, team_id: T.us, title: "Hitting evaluations", on_date: signupDay(-6), starts: "16:00:00", ends: "17:00:00", slot_minutes: 20, location: null, notes: null, emailed_at: null, created_by: U.coach, created_at: "2026-11-20T17:00:00Z", updated_by: U.coach, updated_at: "2026-11-20T17:00:00Z" },
+];
+const signupClock = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}:00`;
+const signup_slots: Row[] = [
+  ...Array.from({ length: 8 }, (_, i) => ({
+    id: id("a5f200", i + 1), sheet_id: SU.meetings, starts: signupClock(18 * 60 + i * 15), ends: signupClock(18 * 60 + (i + 1) * 15),
+    player_id: i === 0 ? avery : i === 1 ? maya : i === 4 ? riley : null, booked_by: i === 1 ? U.admin : null, booked_at: i < 2 || i === 4 ? "2026-12-01T19:00:00Z" : null,
+  })),
+  ...Array.from({ length: 3 }, (_, i) => ({
+    id: id("a5f200", 20 + i), sheet_id: SU.evals, starts: signupClock(16 * 60 + i * 20), ends: signupClock(16 * 60 + (i + 1) * 20),
+    player_id: [kendall, maya, null][i], booked_by: null, booked_at: i < 2 ? "2026-11-21T19:00:00Z" : null,
+  })),
+];
+
 export const TABLES: Record<string, Row[]> = {
   players, teams, seasons, roster_entries, staff, games, batting_lines, pitching_lines, fielding_lines, pa_grades,
   batting_season, pitching_season, fielding_season, qab_season, gameday_profiles, gameday_lineups, depth_chart, staff_duties, staff_standards,
@@ -416,6 +437,7 @@ export const TABLES: Record<string, Row[]> = {
   budget_fees, budget_entries, budget_credits, budget_coach_expenses, player_mental_lessons, coach_mental_lessons, mental_game_plans,
   team_hitting_philosophy, team_throwing_programs, player_journal_entries, parent_links, team_parent_codes, hitting_styles, hitting_zones, team_features_off, team_admins,
   team_video_access, video_calls, video_call_players, video_call_mentors, video_call_messages,
+  signup_sheets, signup_slots,
   // the teams a mentor checked for her calendar (user, 2026-11-23)
   mentor_calendar_teams: [{ mentor_id: U.admin, team_id: T.us, created_at: "2026-11-23T00:00:00Z" }],
 };
@@ -600,5 +622,5 @@ export function sampleRpc(name: string, args: Row = {}): unknown {
 export const SAMPLE_IDS = {
   player: maya, lightLeader: lila, team: T.us, opponent: T.storm, lineup: id("abab00", 1), game: G.g1, quiz: QZ, plan: PL,
   bullpenScript: bullpen_scripts[0].id, spotlight: player_spotlights[0].id, mentor: U.admin,
-  call: id("a0ca11", 1), season: S.fall,
+  call: id("a0ca11", 1), season: S.fall, signup: id("a5f100", 1),
 };

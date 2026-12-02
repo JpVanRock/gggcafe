@@ -140,6 +140,39 @@
 - Team admins (user, 2026-11-12): a parent the head coach names gets only Calendar, GameDay and Measurements
   (`/dugout/measurements`, the team measurement grid, also linked from Training → Measurements). See account-types.md.
 
+## Parent sign-ups (user, 2026-12-02)
+"Add a feature where a coach can choose a time-block on their calendar that appears on parents' dashboards", in time
+increments the coach picks, with their own title; parents take one first come, first served, and a taken one is gone for
+the others; the coach copies the link or emails it to parents through the site.
+- **Coaches** (head coaches, assistants, admins; viewers read): Calendar → Parent sign-ups (`dugout/calendar/page.tsx`,
+  `signup-forms.tsx`, `signup-actions.ts`). "+ New sign-up": title (80), day (today or later), start, end, slot length
+  (`SLOT_MINUTES`: 5, 10, 15, 20, 30, 45, 60), where (120) and notes (1000), with a live line saying what it makes
+  ("8 slots of 15 minutes, 6:00–8:00 PM"). At least 1 slot and at most `MAX_SLOTS` (96); a last part shorter than a slot
+  is left off. Saving opens the sign-up's page `/dugout/calendar/signups/[sheetId]`: the link (`requestOrigin()` +
+  `/family/signups/[id]`) with Copy link, Email parents, every time with the player whose family took it ("Free it"),
+  and changing the title, place or notes, or removing it. The day and times can't change once saved (a trigger): remove
+  it and add another. The list on the calendar shows the last 30 days and ahead; the month grid shows each one
+  ("Sign-up · title", "3 of 8 times taken").
+- **Email parents**: `email_signup_sheet()` queues job `email.signup_sheet` (docs/architecture/jobs.md) for the parents of
+  the team's current players (approved links, active on the current season's roster) and returns how many; a second
+  click within 10 minutes is the same job. The worker reads the addresses with `jobs_signup_sheet_email()` and sends one
+  email each (`signupSheetEmail` in `src/lib/jobs/rules.ts`), so no coach sees them. Without Resend set up the button
+  says to copy the link instead.
+- **Parents**: the family page lists them (`Sign-ups` card), puts "Pick a time" in Needs you for each daughter without a
+  time on an open one, and her booked time in Coming up; the family calendar shows each one ("Your time: 6:15 PM").
+  The page `/family/signups/[sheetId]` (the emailed link; a signed-out parent signs in and lands back on it: `?next=` in
+  `src/proxy.ts` and the sign-in action, `safeNext()` keeps it to this site's paths) shows every time as a button, one
+  card per daughter on that team's current roster: open (tap to take it), hers (with Give it back), a sister's (named),
+  or Taken. Taking another open time moves her there. Times others take update live (`<Live table="signup_slots">`,
+  Supabase Realtime, plus the 30-second check).
+- **Database** (migration 20261202203800, `tests/db/signups.test.sql`): `signup_sheets` and `signup_slots` (made by a
+  trigger when the sheet is saved), staff RLS plus parents reading their daughters' current teams'. Parents write only
+  through `book_signup_slot(slot, player)` (her approved parent, on the team's current roster, before the day; P0013 a
+  past day, P0014 someone else took it; a unique index keeps one slot per player per sheet, so two parents of the same
+  daughter can't take two) and `release_signup_slot(slot)` (her parent before the day, or any coach). The slot math is
+  `src/lib/signups.ts` (no imports, `tests/unit/signups.test.ts`); loading and calendar entries `src/lib/signup-data.ts`.
+  Other families' names never show to parents (Taken).
+
 ## Video calls (user, 2026-11-12)
 Calendar → Video calls (coaches only, not team admins): every call on the team from the last 30 days and ahead;
 head coaches book one with a player, and can cancel any. Off until a site admin turns calls on for the team.

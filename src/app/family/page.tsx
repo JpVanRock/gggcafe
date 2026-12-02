@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { getAdminTeamIds } from "@/lib/auth";
 import type { BudgetSummaryData } from "@/components/budget-summary";
 import { Card, buttonClass, secondaryButtonClass } from "@/components/ui";
-import { MenuHeader, NeedsYou } from "@/components/menu-board";
+import { MenuHeader, NeedsYou, type NeedsItem } from "@/components/menu-board";
 import { MyTeamLogo } from "@/components/team-logo";
 import { isStaffParent } from "@/components/role-switch";
 import { VideoCallList } from "@/components/video-calls";
@@ -12,7 +12,9 @@ import { callsForPlayers } from "@/lib/video-call-data";
 import { yearbookTeams } from "@/lib/yearbook-data";
 import { comingUp, daughtersOnCall, medicalOnFile } from "@/lib/family";
 import { callComingUp } from "@/lib/call-events";
-import { addDays, todayISO } from "@/lib/dates";
+import { addDays, formatDay, todayISO } from "@/lib/dates";
+import { loadSignups } from "@/lib/signup-data";
+import { clockLabel, rangeLabel, sheetState, signupPath } from "@/lib/signups";
 import { consentStep } from "@/lib/consent";
 import { comingSinceISO, isComing } from "@/lib/video-calls";
 import { JoinForm } from "./join-form";
@@ -62,6 +64,7 @@ async function Family({ searchParams }: Pick<PageProps<"/family">, "searchParams
     budgets,
     yearbooks,
     { calls: callRows, invited },
+    signups,
   ] = await Promise.all([
     supabase.from("parent_accounts").select("display_name").eq("user_id", user.id).maybeSingle(),
     supabase.rpc("parent_consent_status"),
@@ -88,6 +91,8 @@ async function Family({ searchParams }: Pick<PageProps<"/family">, "searchParams
     yearbookTeams(supabase, teamsWith("parent.yearbook").map((t) => t.id)),
     // video calls their daughters are invited to (user, 2026-11-12; group calls 2026-11-14): parents are invited to every one
     callsForPlayers(supabase, daughters.map((d) => d.player_id), { since: comingSinceISO(), limit: 10 }),
+    // parent sign-ups on their teams from today (user, 2026-12-02)
+    loadSignups(supabase, teams.map((t) => t.id), todayISO()),
   ]);
 
   const metaName = (meta.display_name ?? "").trim();
@@ -100,7 +105,39 @@ async function Family({ searchParams }: Pick<PageProps<"/family">, "searchParams
   const daughtersOn = daughtersOnCall(invited, daughters);
   // Coming up: the team calendar and the calls booked to show on parents' calendars, each linking to its call page
   const today = todayISO();
-  const upcoming = comingUp([...comingUpItems, ...callComingUp(calls, today, addDays(today, COMING_UP_DAYS), "family")], 10);
+  // sign-ups (user, 2026-12-02): which of her daughters each one is for, the times they have, and the ones to pick
+  const daughtersOnTeam = (teamId: string) => daughters.filter((d) => d.on_roster && teamsOf(d).some((t) => t.id === teamId));
+  const signupRows = signups.map((s) => {
+    const forHer = daughtersOnTeam(s.team_id);
+    const times = forHer.flatMap((d) => s.slots.filter((x) => x.player_id === d.player_id).map((x) => ({ daughter: d, slot: x })));
+    const toPick = forHer.filter((d) => !times.some((t) => t.daughter.player_id === d.player_id));
+    return { signup: s, forHer, times, toPick, state: sheetState(s.on_date, s.open, today) };
+  }).filter((r) => r.forHer.length > 0);
+  const signupNeeds: NeedsItem[] = signupRows.flatMap((r) =>
+    r.state === "open"
+      ? r.toPick.map((d) => ({
+          key: `signup-${r.signup.id}-${d.player_id}`,
+          text: `Pick a time${r.forHer.length > 1 ? ` for ${firstOf(d.player_name)}` : ""}: ${r.signup.title}, ${formatDay(r.signup.on_date)}`,
+          href: signupPath(r.signup.id),
+          action: "Pick",
+        }))
+      : [],
+  );
+  const signupComingUp = signupRows.flatMap((r) =>
+    r.signup.on_date <= addDays(today, COMING_UP_DAYS)
+      ? r.times.map((t) => ({
+          key: `signup-${t.slot.id}`,
+          teamId: r.signup.team_id,
+          date: r.signup.on_date,
+          start: t.slot.starts.slice(0, 5),
+          title: `${r.signup.title} · ${firstOf(t.daughter.player_name)}'s time`,
+          place: r.signup.location,
+          game: false,
+          href: signupPath(r.signup.id),
+        }))
+      : [],
+  );
+  const upcoming = comingUp([...comingUpItems, ...callComingUp(calls, today, addDays(today, COMING_UP_DAYS), "family"), ...signupComingUp], 10);
   // Needs you, the page links and the boards: the same builder as an admin's Parent View
   const { needs, menuItems, boards } = familyMenu({
     daughters,
@@ -165,7 +202,7 @@ async function Family({ searchParams }: Pick<PageProps<"/family">, "searchParams
       {/* the Yearbook first (user, 2026-11-13) */}
       {yearbooks.length > 0 && <YearbookBanner teamNames={teams.filter((t) => yearbooks.includes(t.id)).map((t) => t.name)} />}
 
-      <NeedsYou items={needs} />
+      <NeedsYou items={[...signupNeeds, ...needs]} />
 
       {calls.length > 0 && (
         <Card title="Video calls">
@@ -173,6 +210,33 @@ async function Family({ searchParams }: Pick<PageProps<"/family">, "searchParams
             You&apos;re invited to every call a mentor or head coach books with your daughter. Join from the call page; it opens 10 minutes before the start.
           </p>
           <VideoCallList calls={calls} showPlayer playerLabel={daughtersOn} />
+        </Card>
+      )}
+
+      {signupRows.length > 0 && (
+        <Card title="Sign-ups">
+          <ul className="divide-y divide-navy-700">
+            {signupRows.map((r) => (
+              <li key={r.signup.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
+                <div className="min-w-0">
+                  <p className="font-semibold break-words">{r.signup.title}</p>
+                  <p className="text-sm text-muted">
+                    {formatDay(r.signup.on_date)} · {rangeLabel(r.signup.starts, r.signup.ends)}
+                    {r.forHer
+                      .map((d) => {
+                        const t = r.times.find((x) => x.daughter.player_id === d.player_id);
+                        const what = t ? clockLabel(t.slot.starts) : r.state === "open" ? "not picked yet" : "no time";
+                        return r.forHer.length > 1 ? ` · ${firstOf(d.player_name)}: ${what}` : ` · ${t ? `your time: ${what}` : what}`;
+                      })
+                      .join("")}
+                  </p>
+                </div>
+                <Link href={signupPath(r.signup.id)} className="inline-flex min-h-10 shrink-0 items-center font-semibold text-link hover:underline sm:min-h-0">
+                  {r.toPick.length > 0 && r.state === "open" ? "Pick a time" : "See times"} <span aria-hidden="true">&nbsp;→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Card>
       )}
 

@@ -190,7 +190,7 @@ tests/unit/              node --test unit tests (npm run test:unit)
 |---|---|---|
 | Access FAQ | `docs/features/access-faq.md` | Admin FAQ page comparing Standard and Advanced access |
 | Account types | `docs/features/account-types.md` | The five sign-ups, assistants, parent-made player logins, /faq/accounts |
-| Coaches Dugout | `docs/features/coaches-dugout.md` | Dugout tabs: GameDay, Team Budget, Parents, Calendar, standards/culture, drills, practice plans |
+| Coaches Dugout | `docs/features/coaches-dugout.md` | Dugout tabs: GameDay, Team Budget, Parents, Calendar (and parent sign-ups), standards/culture, drills, practice plans |
 | Culture & team | `docs/features/culture-team.md` | Motto, season goals, pledge, Player Spotlights |
 | Dugout Roster tab | `docs/features/dugout-roster.md` | The Roster tab: approvals, roster, player accounts |
 | Family & roster | `docs/features/family-roster.md` | Medical card, preseason questionnaire, parent welcome packet |

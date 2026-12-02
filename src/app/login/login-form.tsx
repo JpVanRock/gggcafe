@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { Suspense, useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import { signIn, type SignInState } from "./actions";
 import { fieldClass } from "@/components/ui";
 
@@ -11,6 +12,9 @@ export function LoginForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
+      <Suspense fallback={null}>
+        <NextField />
+      </Suspense>
       <label className="flex flex-col gap-1.5">
         <span className="text-sm font-medium">Email or username</span>
         <input
@@ -49,4 +53,10 @@ export function LoginForm() {
       </button>
     </form>
   );
+}
+
+/** The page they came from (?next=, set when a signed-out visitor opened a members' page): sign-in returns there. */
+function NextField() {
+  const next = useSearchParams().get("next");
+  return next ? <input type="hidden" name="next" value={next} /> : null;
 }

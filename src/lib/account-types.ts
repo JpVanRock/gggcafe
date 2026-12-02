@@ -89,7 +89,7 @@ export const SECTIONS: { title: string; rows: Row[] }[] = [
         "Assistants get their own view: this week's calendar, practice plans for the next two weeks, their drafts, and player claims to approve."),
       row("Player menu", "The cafe-menu dashboard: TWIS, Goals, Pop Report, Mental GP, Softball IQ, Trophy Room.", ["yes", "yes", "own", "view", "part"],
         "Coaches open every player's menu. Parents view their daughter's, read only (View as on the family page). Mentors read Goals, the Pop Report and Mental GP of the players they're approved for."),
-      row("Family page", "Their daughter's team: coming up on the calendar (and the month calendar), team standards, culture and season goals, her goals and team commitment, team budget totals (no names), her login, the Yearbook with G3 Advanced.", ["part", "part", "no", "yes", "no"],
+      row("Family page", "Their daughter's team: coming up on the calendar (and the month calendar), team standards, culture and season goals, her goals and team commitment, team budget totals (no names), her login, the Yearbook with G3 Advanced, and coaches' sign-ups to pick a time for her.", ["part", "part", "no", "yes", "no"],
         "A coach who is also a parent here claims their daughter from the dashboard (a head coach's claim is approved at once, an assistant's waits for the head coach) and gets this page too, with the Coach / Parent switch at the top."),
       row("My Journal", "Her notes and voice memos from mentor sessions (a pill in Mental GP).", ["no", "no", "own", "view", "part"],
         "Hers: her parents read it; a mentor reads only the entries she shares with them; coaches don't see it (the user's choice)."),
@@ -104,8 +104,8 @@ export const SECTIONS: { title: string; rows: Row[] }[] = [
       row("Roster", "The season's roster, editing a player's name, profile and jersey number, player accounts, approvals, moving a player to another team, the coaching staff, and staff duties & standards (the duty matrix, the staff commitment, the before-practice checklist).", ["yes", "part", "no", "no", "no"],
         "Assistants edit players and approve player claims, and see the staff duties; parent requests, coach sign-ups and the duty matrix go to head coaches."),
       row("Culture", "Team Standards and Team Culture.", ["yes", "no", "view", "no", "no"], "Players read them in From the Dugout."),
-      row("Calendar", "Practices and events, one time or repeating, that show on every player's TWIS; offseason dates.", ["yes", "yes", "view", "part", "no"],
-        "Players see the dates in TWIS. A parent the head coach makes team admin changes the team's calendar (not the offseason dates)."),
+      row("Calendar", "Practices and events, one time or repeating, that show on every player's TWIS; offseason dates; parent sign-ups (a block of time split into slots of 5 to 60 minutes, with your own title, that parents pick a time in, first come, first served; copy the link or email it to them from the site).", ["yes", "yes", "view", "part", "no"],
+        "Players see the dates in TWIS. A parent the head coach makes team admin changes the team's calendar (not the offseason dates or sign-ups). Parents of the team's current players see sign-ups on their family page and calendar and pick a time for their own daughter."),
       row("Practice Plans", "Build, finalize, print and share practice plans; notes and a cue for each player; the install checklist.", ["yes", "part", "part", "no", "no"],
         "Assistants view and print every plan but change only the plans they write (the head coach's are view only); they work the install checklist. Players see a plan's notes and their own cue in TWIS."),
       row("Training", "The season roadmap, team routines, athletic testing, the team's measurement list, bullpens, BP rounds graded swing by swing, the Team Hitting Philosophy, the Throwing Program for position players (Outies, Innies, Catchers), the offseason draft, and Coach training: Coaching the Mental Game, nine short modules for coaches with their own notes and the team's progress on the players' Mental GP lessons.", ["yes", "part", "view", "no", "no"],
@@ -229,6 +229,13 @@ export const QUESTIONS: { q: string; a: string[] }[] = [
     a: [
       "Head coaches (and admins) open it from the Switchboard pill under the main menu. The card at the top names the team being changed; admins pick any registered team from its dropdown. For one team, it turns off features for Players (Goals, Pop Report, Mental GP, My Journal, Training, Softball IQ, Trophy Room, Leaderboard, + Activity, Team page, Yearbook), Parents (Team Budget, welcome packet, questionnaire, View as player, Yearbook, Calendar, Team Standards & Culture, Her goals) and Mentors (messages, training, notes, what they can see, and video calls once a site admin turns calls on for the team).",
       "Off hides it on the site and stops new posts; nothing saved is deleted, and switching it back on brings it all back. Some things stay on for safety or the law: TWIS, the medical card, her login and consent, and parents' oversight of mentors. A player on two teams loses a feature if either team turns it off.",
+    ],
+  },
+  {
+    q: "How do parent sign-ups work?",
+    a: [
+      "Coaches, assistants and admins add one on Coaches Dugout → Calendar → Parent sign-ups: a title, a day, a start and an end, and how long each slot is (5 to 60 minutes). The site splits it into slots, puts it on the team calendar, and opens its page, where you copy the link or email it to the parents of the team's current players (one email each; nobody sees the addresses).",
+      "Parents see it at the top of their family page (\"Pick a time\"), on their calendar and through the link. Each family takes one time per player, first come, first served: a taken time is gone for everyone else, and the page updates as others pick. They can switch to another open time or give theirs back until the day. Coaches see who took each time and can free one. The day and times can't change once it's saved; remove it and add a new one instead.",
     ],
   },
   {

@@ -87,3 +87,5 @@
   (`save_box_score` lets them), measurements for the team's current roster, and reads of the team, its roster, seasons,
   metrics and staff duties. The family page has a Team admin card; their menus get "Coaches Dugout". DB tests:
   `tests/db/team_admins.test.sql`.
+- Parent sign-ups (user, 2026-12-02): coaches put a block of time on the calendar for parents to pick a time in, one per
+  player, first come, first served; parents see it on /family and their calendar. docs/features/coaches-dugout.md.
