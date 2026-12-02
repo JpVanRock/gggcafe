@@ -235,7 +235,7 @@ export const QUESTIONS: { q: string; a: string[] }[] = [
     q: "How do parent sign-ups work?",
     a: [
       "Coaches, assistants and admins add one on Coaches Dugout → Calendar → Parent sign-ups: a title, a day, a start and an end, and how long each slot is (5 to 60 minutes). The site splits it into slots, puts it on the team calendar, and opens its page, where you copy the link or email it to the parents of the team's current players (one email each; nobody sees the addresses).",
-      "Parents see it at the top of their family page (\"Pick a time\"), on their calendar and through the link. Each family takes one time per player, first come, first served: a taken time is gone for everyone else, and the page updates as others pick. They can switch to another open time or give theirs back until the day. Coaches see who took each time and can free one. The day and times can't change once it's saved; remove it and add a new one instead.",
+      "Parents see it at the top of their family page (\"Pick a time\"), on their calendar and through the link. Each family takes one time per player, first come, first served: a taken time is gone for everyone else, and the page updates as others pick. They can switch to another open time or give theirs back until the day. Once they have a time they can leave the coaches a note (only coaches and that player's parents see it), answering the question the coach can add. Coaches see who took each time, with any note, and can free one. The day and times can't change once it's saved; remove it and add a new one instead.",
     ],
   },
   {

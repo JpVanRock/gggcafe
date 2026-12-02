@@ -6,7 +6,7 @@ import { useActionState, useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import { SubmitButton } from "@/components/submit-button";
 import { Field, fieldClass, inputClass, secondaryButtonClass } from "@/components/ui";
-import { LOCATION_MAX, NOTES_MAX, SLOT_MINUTES, TITLE_MAX, blockProblem, blockSummary } from "@/lib/signups";
+import { LOCATION_MAX, NOTES_MAX, PROMPT_MAX, SLOT_MINUTES, TITLE_MAX, blockProblem, blockSummary } from "@/lib/signups";
 import { createSignup, emailSignup, updateSignup, type EmailSignupState } from "./signup-actions";
 
 export function SignupForm({ teamId, today }: { teamId: string; today: string }) {
@@ -52,6 +52,9 @@ export function SignupForm({ teamId, today }: { teamId: string; today: string })
           <textarea name="notes" rows={2} maxLength={NOTES_MAX} className={inputClass} />
         </Field>
       </div>
+      <Field label="Question for parents" hint="Optional. Parents who take a time see it above a note box; only coaches read their notes.">
+        <input name="note_prompt" maxLength={PROMPT_MAX} className={inputClass} placeholder="What would you like to cover?" />
+      </Field>
       <p className="text-xs text-muted">
         Parents of the team&apos;s players see it on their family page and calendar. Each family takes one time per player, first come, first served.
         The day and times can&apos;t change once it&apos;s saved, because parents book them.
@@ -112,8 +115,20 @@ export function ShareSignup({ sheetId, url, emailedAt }: { sheetId: string; url:
   );
 }
 
-/** The title, place and notes (the day and times stay). */
-export function SignupWordsForm({ id, title, location, notes }: { id: string; title: string; location: string | null; notes: string | null }) {
+/** The title, place, notes and question for parents (the day and times stay). */
+export function SignupWordsForm({
+  id,
+  title,
+  location,
+  notes,
+  notePrompt,
+}: {
+  id: string;
+  title: string;
+  location: string | null;
+  notes: string | null;
+  notePrompt: string | null;
+}) {
   return (
     <ActionForm action={updateSignup} className="flex flex-col gap-4 pb-4">
       <input type="hidden" name="id" value={id} />
@@ -125,6 +140,9 @@ export function SignupWordsForm({ id, title, location, notes }: { id: string; ti
       </Field>
       <Field label="Notes for parents" hint="Optional.">
         <textarea name="notes" rows={3} maxLength={NOTES_MAX} defaultValue={notes ?? ""} className={inputClass} />
+      </Field>
+      <Field label="Question for parents" hint="Optional. Shown above the note box parents get once they have a time.">
+        <input name="note_prompt" maxLength={PROMPT_MAX} defaultValue={notePrompt ?? ""} className={inputClass} />
       </Field>
       <div>
         <SubmitButton>Save changes</SubmitButton>

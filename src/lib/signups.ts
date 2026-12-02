@@ -11,6 +11,9 @@ export const MAX_SLOTS = 96;
 export const TITLE_MAX = 80;
 export const LOCATION_MAX = 120;
 export const NOTES_MAX = 1000;
+/** A parent's note to the coaches, and the coach's question above it (user, 2026-12-02; the database checks the same). */
+export const NOTE_MAX = 500;
+export const PROMPT_MAX = 200;
 
 const minutesOf = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);

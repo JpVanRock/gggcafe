@@ -1,4 +1,4 @@
--- Parent sign-ups (2026-12-02; migration 20261202203800). A coach (here an assistant) adds a block of time; the slots
+-- Parent sign-ups (2026-12-02; migrations 20261202203800 and 20261202222607, notes). A coach (here an assistant) adds a block of time; the slots
 -- are made with it and its date and times can't change. Parents of the team's current players read it; first come,
 -- first served: a taken slot raises P0014 for the next family; one slot per daughter (taking another moves her);
 -- a past day raises P0013; parents write only through the functions. The email goes to the team's parents through a
@@ -142,6 +142,34 @@ select pg_temp.expect('the worker gets the addresses', (select recipients from p
 select pg_temp.expect('and how many are open', (select open_slots from private.jobs_signup_sheet_email('su-test-secret-0123456789abcdefghijklmnop', (select id from su))), 4);
 select pg_temp.expect('not without the secret', pg_temp.err($$select * from private.jobs_signup_sheet_email('wrong', (select id from su))$$) <> '', true);
 delete from vault.decrypted_secrets where name = 'jobs_secret';
+
+-- Notes (migration 20261202222607): once her family has a time, her parent leaves the coaches a note; only the
+-- staff and her own parents read it; it stays when she switches times; empty removes it; not after the day
+set role authenticated;
+select pg_temp.as_user('f8f8f8f8-0000-0000-0000-000000000002');
+select pg_temp.expect('no note before a time', pg_temp.err($$select public.save_signup_note((select id from su), '00000000-0000-0000-0000-0000000000c1', 'Hi')$$), 'P0015');
+select public.book_signup_slot((select id from su_slot where n = 1), '00000000-0000-0000-0000-0000000000c1');
+select public.save_signup_note((select id from su), '00000000-0000-0000-0000-0000000000c1', '  Her changeup, please.  ');
+select pg_temp.expect('the note, trimmed', (select body from public.signup_notes where sheet_id = (select id from su)), 'Her changeup, please.');
+select pg_temp.expect('500 characters at most', pg_temp.err(format($f$select public.save_signup_note((select id from su), '00000000-0000-0000-0000-0000000000c1', %L)$f$, repeat('x', 501))), '23514');
+select pg_temp.expect('not for someone else''s daughter', pg_temp.err($$select public.save_signup_note((select id from su), '00000000-0000-0000-0000-0000000000c2', 'x')$$), '42501');
+select pg_temp.expect('a parent can''t write one by hand', pg_temp.err($$insert into public.signup_notes (sheet_id, player_id, body) values ((select id from su), '00000000-0000-0000-0000-0000000000c1', 'x')$$), '42501');
+select public.book_signup_slot((select id from su_slot where n = 2), '00000000-0000-0000-0000-0000000000c1');
+select pg_temp.expect('the note stays when she switches', (select count(*) from public.signup_notes where sheet_id = (select id from su)), 1::bigint);
+select pg_temp.as_user('f8f8f8f8-0000-0000-0000-000000000003');
+select pg_temp.expect('her other parent reads it', (select body from public.signup_notes where sheet_id = (select id from su)), 'Her changeup, please.');
+select pg_temp.as_user('f8f8f8f8-0000-0000-0000-000000000004');
+select pg_temp.expect('another family doesn''t', (select count(*) from public.signup_notes where sheet_id = (select id from su)), 0::bigint);
+select pg_temp.as_user('f8f8f8f8-0000-0000-0000-000000000001');
+select pg_temp.expect('the coaches read it', (select count(*) from public.signup_notes where sheet_id = (select id from su)), 1::bigint);
+update public.signup_sheets set note_prompt = 'What would you like to cover?' where id = (select id from su);
+select pg_temp.expect('the coach''s question', (select note_prompt from public.signup_sheets where id = (select id from su)), 'What would you like to cover?');
+select pg_temp.expect('a short question', pg_temp.err(format($f$update public.signup_sheets set note_prompt = %L where id = (select id from su)$f$, repeat('x', 201))), '23514');
+select pg_temp.as_user('f8f8f8f8-0000-0000-0000-000000000002');
+select public.save_signup_note((select id from su), '00000000-0000-0000-0000-0000000000c1', '   ');
+select pg_temp.expect('an empty note removes it', (select count(*) from public.signup_notes where sheet_id = (select id from su)), 0::bigint);
+select pg_temp.expect('no notes once the day is over', pg_temp.err($$select public.save_signup_note((select s.id from public.signup_sheets s where s.title = 'SU Past'), '00000000-0000-0000-0000-0000000000c1', 'x')$$), 'P0013');
+reset role;
 
 -- Removing a sign-up removes its slots
 set role authenticated;

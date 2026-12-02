@@ -172,6 +172,13 @@ the others; the coach copies the link or emails it to parents through the site.
   daughter can't take two) and `release_signup_slot(slot)` (her parent before the day, or any coach). The slot math is
   `src/lib/signups.ts` (no imports, `tests/unit/signups.test.ts`); loading and calendar entries `src/lib/signup-data.ts`.
   Other families' names never show to parents (Taken).
+- **Notes** (user, 2026-12-02: "a section for a parent to add a note once signed up"; migration 20261202222607): once her
+  family has a time, her parent can leave the coaches a note (500 characters) under the times, and change or clear it
+  until the day; it stays with her if she switches times. The coach can put a question above the box ("Question for
+  parents", `note_prompt`, 200 characters) when adding the sign-up or later. Coaches see each note under that family's
+  time on the sign-up page. `signup_notes` (one per player per sign-up) is kept apart from the slots because every
+  parent on the team reads the slots: staff and her own approved parents read a note; parents write only through
+  `save_signup_note()` (P0015 before she has a time, P0013 after the day; empty removes it).
 
 ## Video calls (user, 2026-11-12)
 Calendar → Video calls (coaches only, not team admins): every call on the team from the last 30 days and ahead;

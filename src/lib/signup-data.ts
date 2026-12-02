@@ -19,12 +19,14 @@ export type Signup = {
   location: string | null;
   notes: string | null;
   emailed_at: string | null;
+  /** the coach's question above the parents' note box */
+  note_prompt: string | null;
   slots: SignupSlot[];
   /** slots nobody has taken */
   open: number;
 };
 
-const SHEET_COLUMNS = "id, team_id, title, on_date, starts, ends, slot_minutes, location, notes, emailed_at";
+const SHEET_COLUMNS = "id, team_id, title, on_date, starts, ends, slot_minutes, location, notes, emailed_at, note_prompt";
 
 /** Sign-ups on these teams between two days (inclusive), by day and start, each with its slots. */
 export async function loadSignups(supabase: Supabase, teamIds: string[], from: string, to?: string, limit = 50): Promise<Signup[]> {
@@ -40,6 +42,12 @@ export async function loadSignup(supabase: Supabase, id: string): Promise<Signup
   const { data } = await supabase.from("signup_sheets").select(SHEET_COLUMNS).eq("id", id).maybeSingle();
   if (!data) return null;
   return (await withSlots(supabase, [data]))[0];
+}
+
+/** The parents' notes on a sign-up, by player: every one for coaches, her own daughters' for a parent (RLS). */
+export async function loadSignupNotes(supabase: Supabase, sheetId: string): Promise<Map<string, string>> {
+  const { data } = await supabase.from("signup_notes").select("player_id, body").eq("sheet_id", sheetId);
+  return new Map((data ?? []).map((n) => [n.player_id, n.body]));
 }
 
 async function withSlots(supabase: Supabase, sheets: Omit<Signup, "slots" | "open">[]): Promise<Signup[]> {

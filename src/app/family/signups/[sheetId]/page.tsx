@@ -5,11 +5,12 @@ import { Card, EmptyState, Loading, PageHeader } from "@/components/ui";
 import { Live } from "@/components/live";
 import { formatLongDate, todayISO } from "@/lib/dates";
 import { isUuid } from "@/lib/softball";
-import { loadSignup } from "@/lib/signup-data";
+import { loadSignup, loadSignupNotes } from "@/lib/signup-data";
 import { clockLabel, rangeLabel, sheetState } from "@/lib/signups";
 import { FamilyHeader } from "../../header";
 import { firstOf, loadFamily } from "../../family-data";
 import { SlotPicker, type PickerSlot } from "../picker";
+import { SignupNoteForm } from "../note-form";
 
 export const metadata: Metadata = { title: "Sign-up · GGG.Cafe" };
 
@@ -45,6 +46,8 @@ async function FamilySignup({ params }: Pick<PageProps<"/family/signups/[sheetId
     );
   }
   const team = teams.find((t) => t.id === signup.team_id);
+  // her parents' notes to the coaches (user, 2026-12-02): only her own daughters' come back (RLS)
+  const notes = await loadSignupNotes(supabase, signup.id);
   // her daughters on this team (the family's links name the team; the roster says she's on it now)
   const hers = daughters.filter((d) => d.on_roster && team && d.team_name === team.name);
   const firstName = new Map(hers.map((d) => [d.player_id, firstOf(d.player_name)]));
@@ -87,7 +90,26 @@ async function FamilySignup({ params }: Pick<PageProps<"/family/signups/[sheetId
       ) : (
         hers.map((d) => (
           <Card key={d.player_id} title={hers.length > 1 ? `${firstOf(d.player_name)}'s time` : "Pick your time"}>
-            <SlotPicker playerId={d.player_id} first={firstOf(d.player_name)} slots={slotsFor(d.player_id)} closed={closed} />
+            <div className="flex flex-col gap-4">
+              <SlotPicker playerId={d.player_id} first={firstOf(d.player_name)} slots={slotsFor(d.player_id)} closed={closed} />
+              {signup.slots.some((x) => x.player_id === d.player_id) &&
+                (closed ? (
+                  notes.get(d.player_id) && (
+                    <p className="border-t border-navy-700 pt-4 text-sm whitespace-pre-line">
+                      <span className="text-muted">Your note: </span>
+                      {notes.get(d.player_id)}
+                    </p>
+                  )
+                ) : (
+                  <SignupNoteForm
+                    sheetId={signup.id}
+                    playerId={d.player_id}
+                    first={firstOf(d.player_name)}
+                    prompt={signup.note_prompt}
+                    body={notes.get(d.player_id) ?? null}
+                  />
+                ))}
+            </div>
           </Card>
         ))
       )}

@@ -4864,6 +4864,45 @@ export type Database = {
         }
         Relationships: []
       }
+      signup_notes: {
+        Row: {
+          sheet_id: string
+          player_id: string
+          body: string
+          written_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          sheet_id: string
+          player_id: string
+          body: string
+          written_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          sheet_id?: string
+          player_id?: string
+          body?: string
+          written_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "signup_notes_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "signup_notes_sheet_id_fkey"
+            columns: ["sheet_id"]
+            isOneToOne: false
+            referencedRelation: "signup_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       signup_sheets: {
         Row: {
           id: string
@@ -4880,6 +4919,7 @@ export type Database = {
           created_at: string
           updated_by: string | null
           updated_at: string
+          note_prompt: string | null
         }
         Insert: {
           id?: string
@@ -4896,6 +4936,7 @@ export type Database = {
           created_at?: string
           updated_by?: string | null
           updated_at?: string
+          note_prompt?: string | null
         }
         Update: {
           id?: string
@@ -4912,6 +4953,7 @@ export type Database = {
           created_at?: string
           updated_by?: string | null
           updated_at?: string
+          note_prompt?: string | null
         }
         Relationships: [
           {
@@ -6643,6 +6685,7 @@ export type Database = {
       save_parent_medical_card: { Args: { p_player_id: string | null; p_data: Json | null }; Returns: undefined }
       save_parent_questionnaire: { Args: { p_player_id: string | null; p_data: Json | null }; Returns: undefined }
       save_practice_plan: { Args: { p_plan_id: string | null; p_plan: Json | null }; Returns: string }
+      save_signup_note: { Args: { p_sheet_id: string | null; p_player_id: string | null; p_body: string | null }; Returns: undefined }
       save_team_dugout: { Args: { p_team_id: string | null; p_headline: string | null; p_statement: string | null; p_standards: Json | null }; Returns: undefined }
       score_game_play: { Args: { p_run_id: string | null; p_play: number | null; p_boxes: Json | null }; Returns: { correct: boolean; wrong: string[]; answer: Json; next_play: number; first_try: number }[] }
       set_daughter_birth_date: { Args: { p_player_id: string | null; p_birth_date: string | null }; Returns: undefined }

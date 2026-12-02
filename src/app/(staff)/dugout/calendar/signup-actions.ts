@@ -13,10 +13,12 @@ import { invalid, isoDate, text, type FormState } from "@/lib/form";
 import { STALE, failed, must, runAction } from "@/lib/actions";
 import { isUuid } from "@/lib/softball";
 import { timeOf } from "@/lib/team-events";
-import { LOCATION_MAX, NOTES_MAX, SLOT_MINUTES, TITLE_MAX, blockProblem } from "@/lib/signups";
+import { LOCATION_MAX, NOTES_MAX, PROMPT_MAX, SLOT_MINUTES, TITLE_MAX, blockProblem } from "@/lib/signups";
 
-/** The title, place and notes, checked (shared by adding and changing). */
-function readWords(fd: FormData): { error: FormState } | { title: string; location: string | null; notes: string | null } {
+/** The title, place, notes and question for parents, checked (shared by adding and changing). */
+function readWords(
+  fd: FormData,
+): { error: FormState } | { title: string; location: string | null; notes: string | null; note_prompt: string | null } {
   const title = text(fd, "title");
   if (!title) return { error: invalid("title", "Give it a title parents will recognize.") };
   if (title.length > TITLE_MAX) return { error: invalid("title", `Keep the title to ${TITLE_MAX} characters.`) };
@@ -24,7 +26,9 @@ function readWords(fd: FormData): { error: FormState } | { title: string; locati
   if (location && location.length > LOCATION_MAX) return { error: invalid("location", `Keep the place to ${LOCATION_MAX} characters.`) };
   const notes = text(fd, "notes");
   if (notes && notes.length > NOTES_MAX) return { error: invalid("notes", `Keep the notes to ${NOTES_MAX} characters.`) };
-  return { title, location, notes };
+  const note_prompt = text(fd, "note_prompt");
+  if (note_prompt && note_prompt.length > PROMPT_MAX) return { error: invalid("note_prompt", `Keep the question to ${PROMPT_MAX} characters.`) };
+  return { title, location, notes, note_prompt };
 }
 
 /** Adds a sign-up (the database makes its slots), then opens it so the coach can copy or email the link. */
@@ -60,7 +64,7 @@ export async function createSignup(_prev: FormState, fd: FormData): Promise<Form
   });
 }
 
-/** Changes the title, place or notes. The date and times stay: parents booked those. */
+/** Changes the title, place, notes or question. The date and times stay: parents booked those. */
 export async function updateSignup(_prev: FormState, fd: FormData): Promise<FormState> {
   return runAction(async () => {
     const denied = await editorCheck();

@@ -412,8 +412,12 @@ const video_calls: Row[] = [
 const signupDay = (days: number) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 const SU = { meetings: id("a5f100", 1), evals: id("a5f100", 2) };
 const signup_sheets: Row[] = [
-  { id: SU.meetings, team_id: T.us, title: "Parent meetings", on_date: signupDay(5), starts: "18:00:00", ends: "20:00:00", slot_minutes: 15, location: "Field house", notes: "Ten minutes on her winter plan and five for your questions.", emailed_at: "2026-12-01T18:00:00Z", created_by: U.admin, created_at: "2026-12-01T17:00:00Z", updated_by: U.admin, updated_at: "2026-12-01T17:00:00Z" },
-  { id: SU.evals, team_id: T.us, title: "Hitting evaluations", on_date: signupDay(-6), starts: "16:00:00", ends: "17:00:00", slot_minutes: 20, location: null, notes: null, emailed_at: null, created_by: U.coach, created_at: "2026-11-20T17:00:00Z", updated_by: U.coach, updated_at: "2026-11-20T17:00:00Z" },
+  { id: SU.meetings, team_id: T.us, title: "Parent meetings", on_date: signupDay(5), starts: "18:00:00", ends: "20:00:00", slot_minutes: 15, location: "Field house", notes: "Ten minutes on her winter plan and five for your questions.", note_prompt: "What would you like to cover?", emailed_at: "2026-12-01T18:00:00Z", created_by: U.admin, created_at: "2026-12-01T17:00:00Z", updated_by: U.admin, updated_at: "2026-12-01T17:00:00Z" },
+  { id: SU.evals, team_id: T.us, title: "Hitting evaluations", on_date: signupDay(-6), starts: "16:00:00", ends: "17:00:00", slot_minutes: 20, location: null, notes: null, note_prompt: null, emailed_at: null, created_by: U.coach, created_at: "2026-11-20T17:00:00Z", updated_by: U.coach, updated_at: "2026-11-20T17:00:00Z" },
+];
+// Maya's family left the coaches a note (user, 2026-12-02)
+const signup_notes: Row[] = [
+  { sheet_id: SU.meetings, player_id: maya, body: "Her changeup grip, and whether she should pitch this winter.", written_by: U.admin, updated_at: "2026-12-01T19:05:00Z" },
 ];
 const signupClock = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}:00`;
 const signup_slots: Row[] = [
@@ -437,7 +441,7 @@ export const TABLES: Record<string, Row[]> = {
   budget_fees, budget_entries, budget_credits, budget_coach_expenses, player_mental_lessons, coach_mental_lessons, mental_game_plans,
   team_hitting_philosophy, team_throwing_programs, player_journal_entries, parent_links, team_parent_codes, hitting_styles, hitting_zones, team_features_off, team_admins,
   team_video_access, video_calls, video_call_players, video_call_mentors, video_call_messages,
-  signup_sheets, signup_slots,
+  signup_sheets, signup_slots, signup_notes,
   // the teams a mentor checked for her calendar (user, 2026-11-23)
   mentor_calendar_teams: [{ mentor_id: U.admin, team_id: T.us, created_at: "2026-11-23T00:00:00Z" }],
 };

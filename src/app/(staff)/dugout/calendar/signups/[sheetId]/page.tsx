@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isUuid, playerName } from "@/lib/softball";
 import { formatLongDate, formatLongDateAt, todayISO } from "@/lib/dates";
 import { requestOrigin } from "@/lib/request-origin";
-import { loadSignup } from "@/lib/signup-data";
+import { loadSignup, loadSignupNotes } from "@/lib/signup-data";
 import { SHEET_STATE_LABEL, clockLabel, rangeLabel, sheetState, signupPath } from "@/lib/signups";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmSubmit } from "@/components/confirm-submit";
@@ -29,12 +29,14 @@ export default async function SignupPage({ params, searchParams }: PageProps<"/d
   const signup = await loadSignup(supabase, sheetId);
   if (!signup) notFound();
   const playerIds = [...new Set(signup.slots.flatMap((s) => (s.player_id ? [s.player_id] : [])))];
-  const [{ data: team }, { data: players }, origin] = await Promise.all([
+  const [{ data: team }, { data: players }, origin, notes] = await Promise.all([
     supabase.from("teams").select("id, name").eq("id", signup.team_id).maybeSingle(),
     playerIds.length
       ? supabase.from("players").select("id, first_name, last_name, preferred_name").in("id", playerIds)
       : Promise.resolve({ data: [] as { id: string; first_name: string; last_name: string; preferred_name: string | null }[] }),
     requestOrigin(),
+    // the parents' notes (user, 2026-12-02): coaches read every one
+    loadSignupNotes(supabase, signup.id),
   ]);
   const nameOf = new Map((players ?? []).map((p) => [p.id, playerName(p)]));
   const state = sheetState(signup.on_date, signup.open, todayISO());
@@ -63,6 +65,11 @@ export default async function SignupPage({ params, searchParams }: PageProps<"/d
           <Badge tone={state === "open" ? "neon" : state === "full" ? "pink" : "neutral"}>{SHEET_STATE_LABEL[state]}</Badge>
         </div>
         {signup.notes && <p className="text-sm whitespace-pre-line">{signup.notes}</p>}
+        {signup.note_prompt && (
+          <p className="text-sm text-muted">
+            Your question for parents: <span className="text-ink">{signup.note_prompt}</span>
+          </p>
+        )}
         <p className="font-display text-sm tabular-nums">
           <span className="text-2xl font-bold text-highlight">{taken}</span> of {signup.slots.length} times taken
         </p>
@@ -96,7 +103,12 @@ export default async function SignupPage({ params, searchParams }: PageProps<"/d
                 return (
                   <tr key={s.id}>
                     <td className={`${tdClass} font-display whitespace-nowrap tabular-nums`}>{rangeLabel(s.starts, s.ends)}</td>
-                    <td className={tdClass}>{who ? `${who}'s family` : <span className="text-muted">Open</span>}</td>
+                    <td className={tdClass}>
+                      {who ? `${who}'s family` : <span className="text-muted">Open</span>}
+                      {s.player_id && notes.get(s.player_id) && (
+                        <p className="mt-1 border-l-2 border-pink/70 pl-2 text-sm whitespace-pre-line text-muted">{notes.get(s.player_id)}</p>
+                      )}
+                    </td>
                     <td className={`${tdClass} text-right`}>
                       {who && editor && (
                         <ActionForm action={freeSignupSlot} className="flex justify-end">
@@ -122,8 +134,8 @@ export default async function SignupPage({ params, searchParams }: PageProps<"/d
 
       {editor && (
         <section aria-label="Change or remove" className="flex flex-col">
-          <Disclosure summary="Change the title, place or notes">
-            <SignupWordsForm id={signup.id} title={signup.title} location={signup.location} notes={signup.notes} />
+          <Disclosure summary="Change the title, place, notes or question">
+            <SignupWordsForm id={signup.id} title={signup.title} location={signup.location} notes={signup.notes} notePrompt={signup.note_prompt} />
           </Disclosure>
           <div className="border-t border-navy-700 pt-4">
             <ActionForm action={deleteSignup} className="flex flex-wrap items-center gap-3">
