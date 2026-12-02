@@ -5,6 +5,7 @@ import { useRef, useState, useTransition } from "react";
 import { inputClass, pillButtonClass, pillQuietClass } from "@/components/ui";
 import type { StaffContact } from "@/lib/practice-plans";
 import type { ShareResult } from "../actions";
+import { useBackdropClose } from "@/components/backdrop-close";
 
 /**
  * "Finalize & Share": pick which coaches get the plan (all by default), add an
@@ -42,6 +43,9 @@ export function ShareButton({
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const backdrop = useBackdropClose(dialog, () => {
+    if (!pending) dialog.current?.close();
+  });
 
   const toggle = (id: string) => setPicked((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
 
@@ -81,9 +85,7 @@ export function ShareButton({
       <dialog
         ref={dialog}
         aria-label="Share with coaches"
-        onClick={(e) => {
-          if (e.target === dialog.current && !pending) dialog.current?.close();
-        }}
+        {...backdrop}
         className="m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-navy-600 bg-navy-900 p-0 text-ink shadow-2xl backdrop:bg-navy-950/80 backdrop:backdrop-blur-sm"
       >
         <div className="flex max-h-[calc(100dvh-2rem)] flex-col">

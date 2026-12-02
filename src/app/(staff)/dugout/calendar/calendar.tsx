@@ -13,6 +13,7 @@ import { initialFormState, type FormState } from "@/lib/form";
 import { deleteCalendarEvent, saveCalendarEvent } from "./actions";
 import { SubmitButton } from "@/components/submit-button";
 import { RepeatFields } from "@/components/repeat-fields";
+import { useBackdropClose } from "@/components/backdrop-close";
 
 export type CalEvent = {
   id: string;
@@ -231,6 +232,12 @@ export function CalendarView({
 }) {
   const [mode, setMode] = useState<Mode>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  // a form (a new event, or one a coach can change) closes only with ✕, Esc or saving: a stray tap on the backdrop
+  // shouldn't throw away what they typed (user, 2026-12-02); details close on a real backdrop tap
+  const editing = mode?.type === "add" || (mode?.type === "event" && canEdit && !mode.event.href);
+  const backdrop = useBackdropClose(dialog, () => {
+    if (!editing) setMode(null);
+  });
   useEffect(() => {
     if (mode && !dialog.current?.open) dialog.current?.showModal();
     if (!mode && dialog.current?.open) dialog.current.close();
@@ -433,9 +440,7 @@ export function CalendarView({
         ref={dialog}
         aria-label={title || "Calendar event"}
         onClose={() => setMode(null)}
-        onClick={(e) => {
-          if (e.target === dialog.current) setMode(null);
-        }}
+        {...backdrop}
         className="m-auto max-h-[calc(100dvh-2rem)] w-[min(40rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-navy-600 bg-navy-900 p-0 text-ink shadow-2xl backdrop:bg-navy-950/80 backdrop:backdrop-blur-sm"
       >
         <div className="flex max-h-[calc(100dvh-2rem)] flex-col">

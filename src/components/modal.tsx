@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
+import { useBackdropClose } from "@/components/backdrop-close";
 
 /**
  * A button that opens a large pop-up (native <dialog>: Esc closes it, focus is
@@ -24,6 +25,7 @@ export function Modal({
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const backdrop = useBackdropClose(dialog, () => dialog.current?.close());
 
   return (
     <>
@@ -39,10 +41,8 @@ export function Modal({
       <dialog
         ref={dialog}
         aria-label={title}
-        // click on the backdrop (outside the panel) closes
-        onClick={(e) => {
-          if (e.target === dialog.current) dialog.current?.close();
-        }}
+        // a tap on the backdrop (outside the panel) closes; a press that starts inside doesn't
+        {...backdrop}
         className="m-auto max-h-[calc(100dvh-2rem)] w-[min(64rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-navy-600 bg-navy-900 p-0 text-ink shadow-2xl backdrop:bg-navy-950/80 backdrop:backdrop-blur-sm"
       >
         <div className="flex max-h-[calc(100dvh-2rem)] flex-col">

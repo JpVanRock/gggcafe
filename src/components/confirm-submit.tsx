@@ -16,6 +16,7 @@
 import { useCallback, useEffect, useId, useRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { buttonStyles } from "@/components/ui";
+import { useBackdropClose } from "@/components/backdrop-close";
 
 type Options = {
   /** the yes button; defaults to "Yes" */
@@ -37,6 +38,7 @@ function ConfirmDialog({ message, confirmLabel = "Yes", tone = "danger", onAnswe
     },
     [onAnswer],
   );
+  const backdrop = useBackdropClose(ref, () => answer(false));
   useEffect(() => {
     const d = ref.current;
     if (d && !d.open) d.showModal();
@@ -47,7 +49,7 @@ function ConfirmDialog({ message, confirmLabel = "Yes", tone = "danger", onAnswe
       aria-label="Please confirm"
       aria-describedby={textId}
       onCancel={() => answer(false)}
-      onClick={(e) => e.target === ref.current && answer(false)}
+      {...backdrop}
       className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-navy-600 bg-navy-900 p-0 text-ink shadow-2xl backdrop:bg-navy-950/80 backdrop:backdrop-blur-sm"
     >
       <div className="p-5 sm:p-6">
