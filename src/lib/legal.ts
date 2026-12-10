@@ -325,7 +325,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
         "Account information: name, email address (or the username a parent created for a player), account type, team and the team code used to join. Passwords are stored by our sign-in provider as secure hashes; nobody at GGG.Cafe can see them.",
         "Player information: profile details (for example birth date, graduation year, positions, jersey number, bats and throws), photos, walk-up songs, training and test results, measurements, stats, goals, check-offs, journal entries (typed, or voice memos she records), mental-game entries, quiz and test results, notes and messages.",
         "Family and medical information that parents and coaches choose to add: emergency contacts, allergies, conditions, medications, physician and insurance details, and preseason questionnaire answers (such as uniform sizes).",
-        "Coach, mentor and parent information: name, role, specialty, team and the content you add.",
+        "Coach, mentor and parent information: name, role, specialty, team and the content you add. Mentors also give a phone number when they sign up, which only the site admins see, to reach them.",
         "Video calls, where a team uses them: who a call is with, when, how long and what it's about. A call can be with one player or a group of players from one team. The call itself runs on Zoom while it happens and isn't recorded.",
         "Payment information, if you buy a paid feature: what you bought and when. Card details are handled by the payment processor, not stored by us.",
         "Communications: what you send us, such as support requests and privacy requests.",

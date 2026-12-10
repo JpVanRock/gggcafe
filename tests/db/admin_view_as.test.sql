@@ -23,7 +23,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('abab0000-0000-0000-0000-000000000001', 'va-admin@example.test', '{}'),
   ('abab0000-0000-0000-0000-000000000002', 'va-coach@example.test', '{}'),
   ('abab0000-0000-0000-0000-000000000003', 'va-parent@example.test', '{"role": "parent", "display_name": "Val Parent"}'),
-  ('abab0000-0000-0000-0000-000000000004', 'va-mentor@example.test', '{"role": "mentor", "display_name": "Max Mentor"}');
+  ('abab0000-0000-0000-0000-000000000004', 'va-mentor@example.test', '{"role": "mentor", "display_name": "Max Mentor", "phone": " (555) 010-2030 "}');
 insert into public.staff (user_id, display_name, role) values
   ('abab0000-0000-0000-0000-000000000001', 'VA Admin', 'admin'),
   ('abab0000-0000-0000-0000-000000000002', 'VA Coach', 'coach');
@@ -63,6 +63,9 @@ select pg_temp.expect('the mentor''s players: only hers',
   (select string_agg(p ->> 'name', ',') from mentor_view, jsonb_array_elements(v -> 'players') p), 'Jordan Kim');
 select pg_temp.expect('the mentor''s link', (select v -> 'links' -> 0 ->> 'status' from mentor_view), 'approved');
 select pg_temp.expect('the mentor''s profile', (select v -> 'mentor' ->> 'specialty' from mentor_view), 'Hitting');
+-- the phone a mentor gives at sign-up (migration 20261210230113), trimmed; a parent gave none
+select pg_temp.expect('the mentor''s phone', (select v -> 'account' ->> 'phone' from mentor_view), '(555) 010-2030');
+select pg_temp.expect('no phone for the parent', (select v -> 'account' ->> 'phone' from parent_view), null::text);
 select pg_temp.expect('an unknown account', pg_temp.err($$select public.admin_view_parent('abab0000-0000-0000-0000-0000000000ff')$$), 'P0002');
 reset role;
 

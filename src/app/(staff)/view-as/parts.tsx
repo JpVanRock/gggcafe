@@ -60,20 +60,32 @@ export function ViewToggle({ kind, current, coachHref, viewHref }: { kind: "pare
 
 const when = (t: string | null) => (t ? formatLongDateAt(t) : "Never");
 
-export function AccountFacts({ account }: { account: ViewAccount }) {
-  const rows: [string, string][] = [
-    ["Email", account.email ?? "–"],
+/** The account's facts. The email (and a mentor's phone) show in full, as links to write or call them: the email used
+ * to be cut short with "…" (user, 2026-12-10). */
+export function AccountFacts({ account, phone = false }: { account: ViewAccount; phone?: boolean }) {
+  const contact = (href: string | null, value: string | null) =>
+    value && href ? (
+      <a href={href} className="text-link hover:underline">
+        {value}
+      </a>
+    ) : (
+      (value ?? "–")
+    );
+  const rows: [string, ReactNode][] = [
+    ["Email", contact(account.email && `mailto:${account.email}`, account.email)],
+    ...(phone ? [["Phone", contact(account.phone ? `tel:${account.phone.replace(/[^\d+]/g, "")}` : null, account.phone ?? "Not given")] as [string, ReactNode]] : []),
     ["Signed up as", account.signed_up_as ?? "–"],
     ["Account made", when(account.created_at)],
     ["Email confirmed", account.confirmed_at ? when(account.confirmed_at) : "Not yet"],
     ["Last signed in", when(account.last_sign_in_at)],
   ];
   return (
-    <dl className="grid gap-x-6 gap-y-3 rounded-2xl border border-navy-700 bg-navy-900/60 p-4 sm:grid-cols-3 lg:grid-cols-5">
+    <dl className="grid gap-x-6 gap-y-3 rounded-2xl border border-navy-700 bg-navy-900/60 p-4 sm:grid-cols-2 lg:grid-cols-3">
       {rows.map(([label, value]) => (
         <div key={label} className="min-w-0">
           <dt className="text-xs text-muted">{label}</dt>
-          <dd className="truncate">{value}</dd>
+          {/* long addresses wrap instead of being cut off */}
+          <dd className="[overflow-wrap:anywhere]">{value}</dd>
         </div>
       ))}
     </dl>

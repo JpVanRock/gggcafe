@@ -15,6 +15,18 @@ export const SIGNUP_LABEL: Record<SignupType, string> = {
   mentor: "Mentor",
 };
 
+/**
+ * A mentor's phone number from the sign-up form (user, 2026-12-10: admins need a way to reach mentors), as typed but
+ * trimmed, or null when it isn't a phone number: digits with spaces, dashes, dots, brackets or a leading +, 10 to 15
+ * digits, at most 30 characters.
+ */
+export function cleanPhone(raw: unknown): string | null {
+  const s = String(raw ?? "").trim().replace(/\s+/g, " ");
+  if (!s || s.length > 30 || !/^\+?[\d\s().-]+$/.test(s)) return null;
+  const digits = s.replace(/\D/g, "").length;
+  return digits >= 10 && digits <= 15 ? s : null;
+}
+
 export type AccountType = {
   key: SignupType;
   label: string;
@@ -52,7 +64,7 @@ export const ACCOUNT_TYPES: AccountType[] = [
   {
     key: "mentor",
     label: "Mentor",
-    signup: "Mentors and skill coaches sign up and confirm their email, then enter the team's parent code and ask for one player (her parents approve) or the whole team (the head coach approves).",
+    signup: "Mentors and skill coaches sign up with their phone number (only site admins see it) and confirm their email, then enter the team's parent code and ask for one player (her parents approve) or the whole team (the head coach approves).",
     home: "Mentor page: the team's roster or her approved players",
   },
 ];
@@ -163,7 +175,7 @@ export const SECTIONS: { title: string; rows: Row[] }[] = [
       row("Welcome packet", "The coach's letter, team policies and how-to-help tips on the family page.", ["yes", "no", "no", "view", "no"],
         "Head coaches write it (Parents tab); approved parents read it and mark each item read."),
       row("Change roles, remove staff", "Head Coach, Assistant Coach or Viewer, on the Roster tab.", ["no", "no", "no", "no", "no"], "Admins only."),
-      row("View as a parent or mentor", "See their family page or mentor home as they see it, read only, to help with their questions: Preview as parent and Preview as mentor links on the Dugout's Parents and Mentors tabs. A team with no mentors yet shows an example mentor's page with the team's roster and schedule.", ["no", "no", "no", "no", "no"],
+      row("View as a parent or mentor", "See their family page or mentor home as they see it, read only, to help with their questions: Preview as parent and Preview as mentor links on the Dugout's Parents and Mentors tabs. Under it, what they can't see themselves: their email in full (and a mentor's phone), when the account was made and confirmed, and their last sign-in. A team with no mentors yet shows an example mentor's page with the team's roster and schedule.", ["no", "no", "no", "no", "no"],
         "Admins only: Coaches Dugout → Parents or Mentors, or the View as page."),
     ],
   },

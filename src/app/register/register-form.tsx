@@ -7,7 +7,7 @@ import { Field, FormMessage, inputClass } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { AgreementCheckbox } from "@/components/agreement-checkbox";
 
-const initial: RegisterState = { error: null, values: { role: "", name: "", email: "", child: "", specialty: "", org: "" } };
+const initial: RegisterState = { error: null, values: { role: "", name: "", email: "", phone: "", child: "", specialty: "", org: "" } };
 
 // Parents first: most sign-ups are theirs. Players don't sign up: a parent makes every player's login
 // (user, 2026-11-16).
@@ -91,6 +91,20 @@ export function RegisterForm() {
       <Field label="Email">
         <input type="email" name="email" required autoComplete="email" defaultValue={state.values.email} className={inputClass} />
       </Field>
+      {mentor && (
+        <Field label="Phone number" hint="With the area code. Only the site admins see it, to reach you.">
+          <input
+            type="tel"
+            name="phone"
+            required
+            autoComplete="tel"
+            inputMode="tel"
+            maxLength={30}
+            defaultValue={state.values.phone}
+            className={inputClass}
+          />
+        </Field>
+      )}
       <Field label="Password" hint="At least 8 characters">
         <input type="password" name="password" required minLength={8} autoComplete="new-password" className={inputClass} />
       </Field>

@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { SIGNUP_TYPES, type SignupType } from "@/lib/account-types";
+import { SIGNUP_TYPES, cleanPhone, type SignupType } from "@/lib/account-types";
 import { TERMS_VERSION } from "@/lib/legal";
 import { requestOrigin } from "@/lib/request-origin";
 
@@ -12,7 +12,7 @@ export type RegisterState = {
   fields?: Record<string, string>;
   /** set when Supabase sent a confirmation email instead of signing her in */
   checkEmail?: boolean;
-  values: { role: SignupType | ""; name: string; email: string; child: string; specialty: string; org: string };
+  values: { role: SignupType | ""; name: string; email: string; phone: string; child: string; specialty: string; org: string };
 };
 
 /**
@@ -35,6 +35,8 @@ export async function registerAccount(_prev: RegisterState, fd: FormData): Promi
     role: role ?? "",
     name: String(fd.get("name") ?? "").trim(),
     email: String(fd.get("email") ?? "").trim(),
+    // mentors only (user, 2026-12-10): so the site admins can reach them
+    phone: String(fd.get("phone") ?? "").trim().slice(0, 40),
     // a coach who is also a parent: their daughter's name
     child: String(fd.get("child") ?? "").trim(),
     specialty: String(fd.get("specialty") ?? "").trim().slice(0, 60),
@@ -54,6 +56,8 @@ export async function registerAccount(_prev: RegisterState, fd: FormData): Promi
   if (headCoach && !values.org) return fail("Enter your team or organization.", "org");
   if (coach && values.child.length > 80) return fail("Keep your daughter's name to 80 characters.", "child");
   if (!/^\S+@\S+\.\S+$/.test(values.email)) return fail("Enter a valid email address.", "email");
+  const phone = mentor ? cleanPhone(values.phone) : null;
+  if (mentor && !phone) return fail("Enter your phone number, with the area code.", "phone");
   if (password.length < 8) return fail("Use a password of at least 8 characters.", "password");
   if (password !== String(fd.get("confirm") ?? "")) return fail("The two passwords don't match.", "confirm");
   if (fd.get("agree") !== "on") return fail("Check the box to agree to the Terms of Service and the Privacy & Security Notice.", "agree");
@@ -71,6 +75,8 @@ export async function registerAccount(_prev: RegisterState, fd: FormData): Promi
         // the Terms version she agreed to; a database trigger records the agreement (terms_acceptances)
         terms_version: TERMS_VERSION,
         ...(mentor && values.specialty ? { specialty: values.specialty } : {}),
+        // display text only (admins see it on View as); never used for access
+        ...(mentor && phone ? { phone } : {}),
         ...(headCoach && values.org ? { note: values.org } : {}),
         // a coach who is also a parent: the dashboard suggests her when they claim a daughter
         ...(coach && values.child ? { coach_child: values.child } : {}),

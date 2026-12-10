@@ -29,6 +29,8 @@
   Player accounts (a player login, or a claim that isn't declined) can't join as parents (P0011). `rematch_parent_link`:
   a parent fixes the name on a waiting request. Removing a wrong parent: Remove access, and make a new parent code.
   DB tests: `tests/db/parent_codes.test.sql`.
+- Mentor sign-up also asks for a phone number (user, 2026-12-10; required, `cleanPhone` in `src/lib/account-types.ts`),
+  kept in metadata `phone` for admins to reach them (View as). See mentors.md, "Contact details for admins".
 - The sign-up type (metadata `role`: head-coach, assistant-coach, player, parent, mentor) is also kept in
   `private.signup_roles`, written once by a trigger when the account is created (2026-11-21). Users can edit their own
   metadata, so access checks read the table (`request_mentor`), never the metadata.
@@ -61,7 +63,9 @@
   (`admin_view_parent` / `admin_view_mentor`, security invoker): after checking the caller is an admin it sets
   `request.jwt.claims` to that person for the rest of the call, so their own access rules and functions answer,
   then puts the setting back. Nobody signs in as anyone and nothing can be changed. `admin_account(user)` (definer,
-  admins only) adds email, sign-up type, account and confirmation dates and last sign-in. `tests/db/admin_view_as.test.sql`.
+  admins only) adds email, sign-up type, account and confirmation dates, last sign-in and (2026-12-10, migration
+  20261210230113) the phone a mentor gives at sign-up (metadata `phone`, display only). `AccountFacts` shows the email and
+  a mentor's phone in full, as links (user, 2026-12-10: the email was cut short). `tests/db/admin_view_as.test.sql`.
 - Parent View and Mentor View (user, 2026-11-14): on the Dugout's Parents and Mentors tabs admins get a "Preview as
   parent →" ("Preview as mentor →") link (`ViewToggle` in `view-as/parts.tsx`; a switch until the 2026-11-18 design audit),
   opening the team's first approved parent (working mentor) with `?team=`; a picker switches between that team's parents

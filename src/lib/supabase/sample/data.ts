@@ -475,6 +475,7 @@ const playerFull = (pid: string) => {
 const viewAccount = (as: string) => ({
   id: U.admin, email: "coach@sample.test", created_at: "2026-11-01T00:00:00Z", confirmed_at: "2026-11-01T00:05:00Z",
   last_sign_in_at: "2026-11-10T21:00:00Z", display_name: "Pat Torres", signed_up_as: as,
+  phone: as === "mentor" ? "(555) 010-2030" : null,
 });
 
 /** RPC results by function name (anything not listed returns null). */

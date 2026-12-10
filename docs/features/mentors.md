@@ -1,6 +1,6 @@
 # Mentors (user, 2026-11-08; approvals and coach notes 2026-11-11, migration 20261111222948)
 - Mentors and skill coaches (pitching, hitting...) are NOT staff. They sign up at /register ("Mentor", optional
-  specialty), confirm their email, then on /mentor enter the team's parent code (the one join code since 2026-11-16) and ask
+  specialty, a phone number since 2026-12-10), confirm their email, then on /mentor enter the team's parent code (the one join code since 2026-11-16) and ask
   to work with ONE PLAYER (her name as on the roster) or THE WHOLE TEAM (`request_mentor(code, name)`; makes her `mentors`
   profile the first time). Only an account made as a mentor (`private.signup_roles`, recorded when the account is created)
   or one with a mentor profile can ask: changing her own metadata later doesn't count (2026-11-21, migration 20261121132503). User, 2026-11-11: the player's approved parents approve a one-player
@@ -160,3 +160,14 @@ with players and parents ("Open messages" → `/mentor/messages`). Helpers in `m
   full width under who sent it, when and its status (on phones it had squeezed to one word a line beside the badge). The
   mentor menu's roster tiles are tighter on phones, and their Goals / Pop Report / Mental GP links are named for the player
   and are no longer a landmark each. Focus boards (Working on / What's working) use h3 headings, not landmarks.
+
+## Contact details for admins (user, 2026-12-10)
+"The admin needs to see the profile of mentors including contact information name, phone, number, email, players they
+mentor", then "it cuts off the email address this needs to be fixed show the entire email plus add the phone number when
+signing up". Mentor sign-up asks for a phone number (required; 10 to 15 digits, kept as typed: `cleanPhone` in
+`src/lib/account-types.ts`). It goes in the account's user metadata (`phone`, display text only, like the name and
+specialty), and `private.admin_account()` returns it (migration 20261210230113), so admins see it on View as → a mentor,
+under "Behind the page", beside the email (`AccountFacts` with `phone`, `view-as/parts.tsx`). The email and phone show in
+full, as mailto: and tel: links; the email was cut short before. Mentors who signed up before have none ("Not given"),
+and mentors can't change it on the site yet. Coaches don't see it. The same page shows the mentor's name, specialty and
+every player they mentor (their roster).

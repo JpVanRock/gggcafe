@@ -135,7 +135,7 @@ export default async function ViewAsMentorPage({ params, searchParams }: PagePro
         <h2 id="behind" className="font-sans text-xs font-bold tracking-[0.2em] text-pink-soft uppercase">
           Behind the page · admins only
         </h2>
-        <AccountFacts account={v.account} />
+        <AccountFacts account={v.account} phone />
         <p className="text-sm">
           {v.mentor ? (
             <>

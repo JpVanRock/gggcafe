@@ -10,6 +10,8 @@ export type ViewAccount = {
   last_sign_in_at: string | null;
   display_name: string | null;
   signed_up_as: string | null;
+  /** the phone a mentor gave at sign-up (user, 2026-12-10); admins only */
+  phone?: string | null;
 };
 
 export type ParentView = {
