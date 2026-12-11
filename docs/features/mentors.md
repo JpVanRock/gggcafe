@@ -168,6 +168,11 @@ signing up". Mentor sign-up asks for a phone number (required; 10 to 15 digits, 
 `src/lib/account-types.ts`). It goes in the account's user metadata (`phone`, display text only, like the name and
 specialty), and `private.admin_account()` returns it (migration 20261210230113), so admins see it on View as → a mentor,
 under "Behind the page", beside the email (`AccountFacts` with `phone`, `view-as/parts.tsx`). The email and phone show in
-full, as mailto: and tel: links; the email was cut short before. Mentors who signed up before have none ("Not given"),
-and mentors can't change it on the site yet. Coaches don't see it. The same page shows the mentor's name, specialty and
+full, as mailto: and tel: links; the email was cut short before. Mentors who signed up before have none ("Not given").
+Coaches don't see it. The same page shows the mentor's name, specialty and
 every player they mentor (their roster).
+Adding or changing it (user, 2026-12-11, "Yes, add it"): on `/mentor`, a mentor with no phone gets an "Add your phone
+number" box under the menu header (also on the welcome page before her first approval; not for staff); one with a phone
+gets "Your phone number for the site admins: …" at the bottom of the page, which opens the same form (`PhoneForm` in
+`mentor/mentor-client.tsx`). `saveMyPhone` (`mentor/actions.ts`) checks it with `cleanPhone`, saves it with
+`auth.updateUser({ data: { phone } })` and refreshes the session, since the page reads the number from the sign-in token.

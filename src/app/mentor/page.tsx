@@ -12,7 +12,7 @@ import { comingUp } from "@/lib/family";
 import { trainingDates } from "@/lib/mentors";
 import { addDays, formatDay, todayISO } from "@/lib/dates";
 import { playerName } from "@/lib/softball";
-import { RequestForm } from "./mentor-client";
+import { PhoneForm, RequestForm } from "./mentor-client";
 import { asComingUp, loadMentorCalendar } from "./calendar-data";
 import { withdrawMentorLink } from "./actions";
 import { PlayerTiles, loadMentees, loadTraining, oneOnOne } from "./parts";
@@ -38,13 +38,25 @@ export default async function MentorHome() {
   ]);
   const links = (linkRows ?? []) as MyLink[];
   // what she typed on the sign-up page fills in the request form
-  const meta = (claims?.claims?.user_metadata ?? {}) as { display_name?: string; team_code?: string; mentor_player?: string };
+  const meta = (claims?.claims?.user_metadata ?? {}) as { display_name?: string; team_code?: string; mentor_player?: string; phone?: string };
+  // the phone the site admins reach her on (user, 2026-12-11): asked at sign-up since 2026-12-10; earlier mentors add it here
+  const phone = meta.phone?.trim() || null;
+  const addPhone = !phone && !user.staff && (
+    <section aria-labelledby="add-phone" className="rounded-2xl border-2 border-neon-edge/60 bg-neon/5 p-4 sm:p-5">
+      <h2 id="add-phone" className="mb-1 font-sans text-xs font-bold tracking-[0.2em] text-highlight uppercase">
+        Add your phone number
+      </h2>
+      <p className="mb-4 max-w-2xl text-sm text-muted">The site admins use it to reach you. Nobody else sees it: not the coaches, players or parents.</p>
+      <PhoneForm phone={null} />
+    </section>
+  );
   const defaults = { code: meta.team_code, scope: meta.team_code && !meta.mentor_player ? ("team" as const) : ("player" as const), player: meta.mentor_player };
 
   if (!mentor && links.length === 0) {
     return (
       <div className="flex flex-col gap-6">
         <PageHeader title={meta.display_name ? `Welcome, ${meta.display_name.split(" ")[0]}` : "Welcome, mentor"} description="GGG.Cafe mentor" />
+        {addPhone}
         {user.staff ? (
           <p className="max-w-2xl rounded-2xl border border-pink/50 bg-pink/5 p-5">
             This is the mentor area. Mentors ask with the team&apos;s parent code here; a player&apos;s parents approve a mentor for her, and a head coach approves one for the
@@ -114,6 +126,8 @@ export default async function MentorHome() {
         last={nameRest.join(" ") || undefined}
         line={`${mentor?.specialty ?? "Mentor"} · ${total} player${total === 1 ? "" : "s"}${teams.length ? ` · ${teams.map((t) => t.name).join(" · ")}` : ""}`}
       />
+
+      {addPhone}
 
       {waiting.length > 0 && (
         <section aria-label="Your requests" className="rounded-2xl border-2 border-pink bg-pink/5 p-4 sm:p-5">
@@ -272,6 +286,13 @@ export default async function MentorHome() {
       {total === 0 && (
         <Disclosure summary="Ask to work with another player or team">
           <RequestForm />
+        </Disclosure>
+      )}
+
+      {phone && (
+        <Disclosure summary={`Your phone number for the site admins: ${phone}`}>
+          <p className="mb-4 text-sm text-muted">Only the site admins see it. Change it here if it&apos;s new.</p>
+          <PhoneForm phone={phone} />
         </Disclosure>
       )}
     </div>

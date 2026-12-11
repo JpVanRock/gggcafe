@@ -64,7 +64,7 @@ export const ACCOUNT_TYPES: AccountType[] = [
   {
     key: "mentor",
     label: "Mentor",
-    signup: "Mentors and skill coaches sign up with their phone number (only site admins see it) and confirm their email, then enter the team's parent code and ask for one player (her parents approve) or the whole team (the head coach approves).",
+    signup: "Mentors and skill coaches sign up with their phone number (only site admins see it; they can change it on their mentor page) and confirm their email, then enter the team's parent code and ask for one player (her parents approve) or the whole team (the head coach approves).",
     home: "Mentor page: the team's roster or her approved players",
   },
 ];

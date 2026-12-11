@@ -9,6 +9,7 @@ import { getMentor, getMentorAccess, getPlayerFeaturesOff, mentorCheck, switched
 import { STALE, failed, must, runAction } from "@/lib/actions";
 import { friendlyDbError, invalid, text, type FormState } from "@/lib/form";
 import { isUuid } from "@/lib/softball";
+import { cleanPhone } from "@/lib/account-types";
 import { MESSAGE_PHOTO_BUCKET, cleanFocus, cleanMentorNote, cleanMentorRequest, cleanMessage, cleanNewDrill, cleanText, isFocusStatus, mentorTraining, type Audience } from "@/lib/mentors";
 import { createClient } from "@/lib/supabase/server";
 
@@ -45,6 +46,26 @@ export async function withdrawMentorLink(_prev: FormState, fd: FormData): Promis
     if (!mentor) return failed("Only mentors can do that.");
     const supabase = await createClient();
     must(await supabase.from("mentor_links").delete().eq("id", id).eq("mentor_id", mentor.userId));
+    refresh();
+  });
+}
+
+/**
+ * A mentor adds or changes the phone number the site admins reach her on (user, 2026-12-11; sign-up has asked for it
+ * since 2026-12-10). It's display text in her account's metadata, which only she and the admins (View as) read, and
+ * it decides nothing, so any signed-in account may set its own.
+ */
+export async function saveMyPhone(_prev: FormState, fd: FormData): Promise<FormState> {
+  return runAction(async () => {
+    const phone = cleanPhone(text(fd, "phone"));
+    if (!phone) return invalid("phone", "Enter your phone number, with the area code.");
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getClaims();
+    if (!data?.claims) return failed(STALE);
+    const { error } = await supabase.auth.updateUser({ data: { phone } });
+    if (error) return failed("Couldn't save your phone number. Try again in a moment.");
+    // a fresh sign-in token: the page reads the number from it, so it shows the new one at once
+    await supabase.auth.refreshSession();
     refresh();
   });
 }

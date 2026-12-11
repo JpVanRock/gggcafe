@@ -164,8 +164,11 @@ export function sampleClient() {
     from: (table: string) => new Query(table),
     rpc: (name: string, args?: Row) => Promise.resolve({ data: sampleRpc(name, args), error: null }),
     auth: {
-      getClaims: async () => ({ data: { claims: { sub: U.admin, email: "coach@sample.test" } }, error: null }),
+      // the phone a mentor gives (2026-12-10), so the mentor page shows its "Your phone number" form
+      getClaims: async () => ({ data: { claims: { sub: U.admin, email: "coach@sample.test", user_metadata: { phone: "(555) 010-2030" } } }, error: null }),
       getUser: async () => ({ data: { user: { id: U.admin, email: "coach@sample.test" } }, error: null }),
+      updateUser: async () => ({ data: { user: { id: U.admin } }, error: null }),
+      refreshSession: async () => ({ data: { session: null }, error: null }),
     },
     storage: {
       from: () => ({

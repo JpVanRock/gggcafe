@@ -30,7 +30,8 @@
   a parent fixes the name on a waiting request. Removing a wrong parent: Remove access, and make a new parent code.
   DB tests: `tests/db/parent_codes.test.sql`.
 - Mentor sign-up also asks for a phone number (user, 2026-12-10; required, `cleanPhone` in `src/lib/account-types.ts`),
-  kept in metadata `phone` for admins to reach them (View as). See mentors.md, "Contact details for admins".
+  kept in metadata `phone` for admins to reach them (View as); mentors add or change it on /mentor (2026-12-11). See
+  mentors.md, "Contact details for admins".
 - The sign-up type (metadata `role`: head-coach, assistant-coach, player, parent, mentor) is also kept in
   `private.signup_roles`, written once by a trigger when the account is created (2026-11-21). Users can edit their own
   metadata, so access checks read the table (`request_mentor`), never the metadata.

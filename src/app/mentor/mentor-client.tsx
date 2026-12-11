@@ -3,13 +3,14 @@
 // Mentor forms: a message (text, a photo, a suggested drill from the library or a new one;
 // shared with the coaches only if she ticks it), training on her players' weeks (one player
 // or a group, once or every week), and asking to work with a team or player.
-import { useRef, useState, useTransition } from "react";
-import { Field, buttonClass, fieldClass, inputClass, secondaryButtonClass, groupLabelClass } from "@/components/ui";
+import { useActionState, useRef, useState, useTransition } from "react";
+import { Field, FormMessage, buttonClass, fieldClass, inputClass, secondaryButtonClass, groupLabelClass } from "@/components/ui";
+import { initialFormState } from "@/lib/form";
 import { ActionForm } from "@/components/action-form";
 import { SubmitButton } from "@/components/submit-button";
 import { browserClient } from "@/lib/supabase/lazy-client";
 import { MESSAGE_MAX, MESSAGE_PHOTO_BUCKET } from "@/lib/mentors";
-import { addMentorTraining, deleteMentorMessage, requestMentor, sendMentorMessage, sendTeamMessage } from "./actions";
+import { addMentorTraining, deleteMentorMessage, requestMentor, saveMyPhone, sendMentorMessage, sendTeamMessage } from "./actions";
 import { confirmAction } from "@/components/confirm-submit";
 
 const MAX_SIDE = 1600; // px: sharp enough to show a grip or a swing frame
@@ -413,5 +414,24 @@ export function RemoveMessage({ id, who = "She" }: { id: string; who?: string })
     >
       {pending ? "Removing…" : "Take back"}
     </button>
+  );
+}
+
+/** Her phone number for the site admins (user, 2026-12-11): add it, or change the one she gave at sign-up. */
+export function PhoneForm({ phone }: { phone: string | null }) {
+  const [state, action] = useActionState(saveMyPhone, initialFormState);
+  return (
+    <form action={action} className="flex flex-wrap items-end gap-3">
+      <div className="w-full max-w-xs">
+        {/* no hint under the box, so the button lines up with it */}
+        <Field label="Phone number, with the area code">
+          <input type="tel" name="phone" required autoComplete="tel" inputMode="tel" maxLength={30} defaultValue={phone ?? ""} className={inputClass} />
+        </Field>
+      </div>
+      <SubmitButton pendingLabel="Saving…">{phone ? "Save the new number" : "Save my number"}</SubmitButton>
+      <div className="basis-full">
+        <FormMessage error={state.error} saved={state.saved} fields={state.fields} />
+      </div>
+    </form>
   );
 }
