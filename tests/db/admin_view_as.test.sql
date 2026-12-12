@@ -41,6 +41,8 @@ select pg_temp.expect('a coach can''t view as a parent',
   pg_temp.err($$select public.admin_view_parent('abab0000-0000-0000-0000-000000000003')$$), '42501');
 select pg_temp.expect('a coach can''t view as a mentor',
   pg_temp.err($$select public.admin_view_mentor('abab0000-0000-0000-0000-000000000004')$$), '42501');
+select pg_temp.expect('a coach can''t read mentors'' contacts',
+  pg_temp.err($$select * from public.admin_mentor_contacts()$$), '42501');
 select set_config('request.jwt.claims', '{"sub":"abab0000-0000-0000-0000-000000000003"}', false);
 select pg_temp.expect('a parent can''t view as a mentor',
   pg_temp.err($$select public.admin_view_mentor('abab0000-0000-0000-0000-000000000004')$$), '42501');
@@ -66,6 +68,10 @@ select pg_temp.expect('the mentor''s profile', (select v -> 'mentor' ->> 'specia
 -- the phone a mentor gives at sign-up (migration 20261210230113), trimmed; a parent gave none
 select pg_temp.expect('the mentor''s phone', (select v -> 'account' ->> 'phone' from mentor_view), '(555) 010-2030');
 select pg_temp.expect('no phone for the parent', (select v -> 'account' ->> 'phone' from parent_view), null::text);
+-- the Dugout's Mentors tab: every mentor's email and phone, for admins (migration 20261211102323)
+select pg_temp.expect('mentors'' contacts for admins',
+  (select email || ' ' || phone from public.admin_mentor_contacts() where user_id = 'abab0000-0000-0000-0000-000000000004'),
+  'va-mentor@example.test (555) 010-2030');
 select pg_temp.expect('an unknown account', pg_temp.err($$select public.admin_view_parent('abab0000-0000-0000-0000-0000000000ff')$$), 'P0002');
 reset role;
 

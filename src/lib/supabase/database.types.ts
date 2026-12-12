@@ -6613,6 +6613,7 @@ export type Database = {
       accept_parental_consent: { Args: { p_player_id: string | null; p_parent_name: string | null; p_relationship: string | null; p_notice_version: string | null; p_ip: string | null; p_user_agent: string | null }; Returns: string }
       admin_account: { Args: { p_user: string | null }; Returns: Json }
       admin_logs: { Args: { p_level?: string | null; p_search?: string | null; p_before?: number | null; p_limit?: number | null }; Returns: { id: number; at: string; level: string; event: string; route: string; message: string; fields: Json }[] }
+      admin_mentor_contacts: { Args: Record<PropertyKey, never>; Returns: { user_id: string; email: string; phone: string }[] }
       admin_message_trail: { Args: { p_message_ids: string[] | null }; Returns: { message_id: string; notified: Json; email: string; email_note: string; email_at: string }[] }
       admin_view_mentor: { Args: { p_user: string | null }; Returns: Json }
       admin_view_parent: { Args: { p_user: string | null }; Returns: Json }

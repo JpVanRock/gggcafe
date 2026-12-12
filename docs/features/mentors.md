@@ -176,3 +176,7 @@ number" box under the menu header (also on the welcome page before her first app
 gets "Your phone number for the site admins: …" at the bottom of the page, which opens the same form (`PhoneForm` in
 `mentor/mentor-client.tsx`). `saveMyPhone` (`mentor/actions.ts`) checks it with `cleanPhone`, saves it with
 `auth.updateUser({ data: { phone } })` and refreshes the session, since the page reads the number from the sign-in token.
+On the Dugout's Mentors tab (user, 2026-12-11: "show the mentor contact info in the Dugout mentors list too"), admins see
+each mentor's email and phone (mailto:/tel: links, "No phone yet" without one) on the team's mentor cards and in "All
+mentor accounts" (`MentorContact` in `dugout/mentors/page.tsx`), from `admin_mentor_contacts()` (definer, admins only,
+migration 20261211102323). Head coaches don't see them: mentors are told only the site admins see their phone.

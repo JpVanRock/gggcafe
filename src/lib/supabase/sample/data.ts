@@ -497,6 +497,12 @@ export function sampleRpc(name: string, args: Row = {}): unknown {
       yearbook_teams: [],
       logos: sampleRpc("parent_team_logos"),
     };
+    // the Dugout's Mentors tab, for admins (2026-12-11): one mentor still without a phone
+    case "admin_mentor_contacts": return [
+      { user_id: U.admin, email: "coach@sample.test", phone: "(555) 010-2030" },
+      { user_id: U.mentor, email: "jess.moreno.hitting.lessons@sample.test", phone: "(555) 010-4455" },
+      { user_id: U.mentor2, email: "dana@sample.test", phone: null },
+    ];
     case "admin_view_mentor": return {
       account: viewAccount("mentor"),
       mentor: { display_name: "Coach Sample", specialty: "Pitching", approved_at: "2026-11-01T00:00:00Z" },

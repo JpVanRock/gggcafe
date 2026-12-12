@@ -132,7 +132,7 @@ export const SECTIONS: { title: string; rows: Row[] }[] = [
       row("Parents", "The parent code, parent requests that didn't match the roster, approved parents, and which of them is a team admin.", ["yes", "no", "no", "no", "no"],
         "Assistants and view-only staff can read the parent code; only head coaches change it. Players never see it."),
       row("Mentors", "Approve mentors for the whole team, read their notes and focus areas and reply, read the messages they share.", ["yes", "no", "no", "part", "no"],
-        "Parents approve a mentor for their daughter and read every message, note and focus area about her, and write to her mentors in their own conversation, which she doesn't see (family page). Admins read every message, and see what happened to each (Message center)."),
+        "Parents approve a mentor for their daughter and read every message, note and focus area about her, and write to her mentors in their own conversation, which she doesn't see (family page). Admins read every message, and see what happened to each (Message center), and see each mentor's email and phone on the Mentors tab."),
     ],
   },
   {

@@ -17,6 +17,29 @@ export const metadata: Metadata = { title: "Mentors · Coaches Dugout · GGG.Caf
 
 type Link_ = { id: string; mentor_id: string; team_id: string | null; player_id: string | null; player_name: string | null; status: string; requested_at: string };
 type Mentor = { user_id: string; display_name: string; specialty: string | null };
+type Contact = { email: string | null; phone: string | null };
+
+/** A mentor's email and phone, for admins (user, 2026-12-11): mentors are told only the site admins see their phone. */
+function MentorContact({ contact }: { contact: Contact | undefined }) {
+  if (!contact) return null;
+  const link = "text-link hover:underline";
+  return (
+    <span className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5 text-xs [overflow-wrap:anywhere]">
+      {contact.email && (
+        <a href={`mailto:${contact.email}`} className={link}>
+          {contact.email}
+        </a>
+      )}
+      {contact.phone ? (
+        <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`} className={link}>
+          {contact.phone}
+        </a>
+      ) : (
+        <span className="text-muted">No phone yet</span>
+      )}
+    </span>
+  );
+}
 type Msg = {
   id: string;
   player_id: string;
@@ -81,7 +104,7 @@ export default async function MentorsPage({ searchParams }: PageProps<"/dugout/m
   const { teams, team } = dugout;
   const roster = await loadRoster(supabase, team.id, { order: "name" });
   const ids = roster.map((p) => p.id);
-  const [{ data: linkRows }, { data: mentorRows }, { data: msgRows }, { data: culture }] = await Promise.all([
+  const [{ data: linkRows }, { data: mentorRows }, { data: msgRows }, { data: culture }, { data: contactRows }] = await Promise.all([
     supabase
       .from("mentor_links")
       .select("id, mentor_id, team_id, player_id, player_name, status, requested_at")
@@ -99,7 +122,10 @@ export default async function MentorsPage({ searchParams }: PageProps<"/dugout/m
       : Promise.resolve({ data: [] }),
     // the team motto heads the page (Coaches Dugout → Culture)
     supabase.from("team_culture").select("motto").eq("team_id", team.id).maybeSingle(),
+    // admins: every mentor's email and phone (admin_mentor_contacts raises for anyone else)
+    admin ? supabase.rpc("admin_mentor_contacts") : Promise.resolve({ data: [] }),
   ]);
+  const contacts = new Map((contactRows ?? []).map((c) => [c.user_id, { email: c.email, phone: c.phone }]));
   const mentors = (mentorRows ?? []) as Mentor[];
   // this team's: whole-team links for it, and one-player links for players on its roster
   const links = ((linkRows ?? []) as Link_[]).filter((l) => (l.player_id ? ids.includes(l.player_id) : l.team_id === team.id));
@@ -219,6 +245,7 @@ export default async function MentorsPage({ searchParams }: PageProps<"/dugout/m
                       </Link>
                     )}
                   </p>
+                  {admin && <MentorContact contact={contacts.get(mentorId)} />}
                   {whole && (
                     <div className="flex flex-wrap items-center gap-3">
                       <Badge tone="neon">Whole team · {roster.length} players</Badge>
@@ -308,6 +335,7 @@ export default async function MentorsPage({ searchParams }: PageProps<"/dugout/m
               <li key={m.user_id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 text-sm">
                 <span className="font-semibold">{m.display_name}</span>
                 <span className="text-muted">{m.specialty ?? "Mentor"}</span>
+                <MentorContact contact={contacts.get(m.user_id)} />
                 <ActionForm action={removeMentor} className="ml-auto flex items-center gap-2">
                   <input type="hidden" name="mentor_id" value={m.user_id} />
                   <ConfirmSubmit
