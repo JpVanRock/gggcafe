@@ -1991,6 +1991,8 @@ export type Database = {
           red_release: string | null
           zone_low: number | null
           zone_high: number | null
+          poison_words: string | null
+          superpower_words: string | null
         }
         Insert: {
           id?: string
@@ -2012,6 +2014,8 @@ export type Database = {
           red_release?: string | null
           zone_low?: number | null
           zone_high?: number | null
+          poison_words?: string | null
+          superpower_words?: string | null
         }
         Update: {
           id?: string
@@ -2033,6 +2037,8 @@ export type Database = {
           red_release?: string | null
           zone_low?: number | null
           zone_high?: number | null
+          poison_words?: string | null
+          superpower_words?: string | null
         }
         Relationships: [
           {
@@ -2506,7 +2512,7 @@ export type Database = {
         Row: {
           id: string
           user_id: string
-          kind: "player-of-the-week" | "video-call" | "parent-joined" | "message"
+          kind: "player-of-the-week" | "video-call" | "parent-joined" | "message" | "five-wins"
           title: string
           body: string | null
           href: string | null
@@ -2515,11 +2521,12 @@ export type Database = {
           created_at: string
           read_at: string | null
           message_id: string | null
+          expires_at: string | null
         }
         Insert: {
           id?: string
           user_id: string
-          kind: "player-of-the-week" | "video-call" | "parent-joined" | "message"
+          kind: "player-of-the-week" | "video-call" | "parent-joined" | "message" | "five-wins"
           title: string
           body?: string | null
           href?: string | null
@@ -2528,11 +2535,12 @@ export type Database = {
           created_at?: string
           read_at?: string | null
           message_id?: string | null
+          expires_at?: string | null
         }
         Update: {
           id?: string
           user_id?: string
-          kind?: "player-of-the-week" | "video-call" | "parent-joined" | "message"
+          kind?: "player-of-the-week" | "video-call" | "parent-joined" | "message" | "five-wins"
           title?: string
           body?: string | null
           href?: string | null
@@ -2541,6 +2549,7 @@ export type Database = {
           created_at?: string
           read_at?: string | null
           message_id?: string | null
+          expires_at?: string | null
         }
         Relationships: [
           {
@@ -4668,6 +4677,51 @@ export type Database = {
           },
         ]
       }
+      practice_wins: {
+        Row: {
+          id: string
+          player_id: string
+          event_id: string | null
+          practice_on: string
+          wins: string[]
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          player_id: string
+          event_id?: string | null
+          practice_on: string
+          wins: string[]
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          player_id?: string
+          event_id?: string | null
+          practice_on?: string
+          wins?: string[]
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_wins_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "team_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "practice_wins_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       roster_entries: {
         Row: {
           id: string
@@ -5217,6 +5271,7 @@ export type Database = {
           updated_by: string | null
           updated_at: string
           motto: string | null
+          reset_words: string[]
         }
         Insert: {
           team_id: string
@@ -5225,6 +5280,7 @@ export type Database = {
           updated_by?: string | null
           updated_at?: string
           motto?: string | null
+          reset_words?: string[]
         }
         Update: {
           team_id?: string
@@ -5233,6 +5289,7 @@ export type Database = {
           updated_by?: string | null
           updated_at?: string
           motto?: string | null
+          reset_words?: string[]
         }
         Relationships: [
           {
@@ -6632,6 +6689,7 @@ export type Database = {
       error_summary: { Args: { p_days?: number | null }; Returns: { fingerprint: string; source: string; name: string; message: string; route: string; digest: string; count: number; first_seen: string; last_seen: string; resolved_at: string }[] }
       finish_iq_level: { Args: { p_attempt_id: string | null }; Returns: { correct: number; total: number; passed: boolean; award_earned: boolean }[] }
       finish_scorebook_game: { Args: { p_run_id: string | null; p_line: Json | null }; Returns: { line_ok: boolean; passed: boolean; first_try: number; award_earned: boolean; all_ten_earned: boolean }[] }
+      five_wins: { Args: { p_player_id: string | null }; Returns: { event_id: string; team_id: string; practice_on: string; ends_at: string; wins: string[]; logged_at: string }[] }
       iq_answer_key: { Args: { p_player_id: string | null }; Returns: { question_id: string; correct_index: number; explanation: string }[] }
       iq_review_status: { Args: { p_attempt_id: string | null }; Returns: { missed: number; reviewed: number; complete: boolean }[] }
       jobs_claim: { Args: { p_secret: string | null; p_limit?: number | null }; Returns: { id: number; kind: string; payload: Json; attempts: number }[] }

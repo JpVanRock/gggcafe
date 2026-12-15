@@ -1,4 +1,6 @@
 import { Disclosure } from "@/components/ui";
+import { TChart } from "@/components/lesson-parts";
+import { lessonBySlug } from "@/lib/mental-lessons";
 import { MENTAL_FIELDS, type MentalPlan } from "./shared";
 import { MentalForm } from "./mental-client";
 import { DetailHeading, MenuItem } from "./menu";
@@ -31,15 +33,28 @@ export function MentalSummary({ plan }: { plan: MentalPlan | null }) {
   );
 }
 
+/** Lesson 9's T-chart, from her plan: her poison words and her superpower words (user, 2026-12-15). */
+export function PlanTChart({ plan }: { plan: MentalPlan | null }) {
+  const chart = lessonBySlug("confidence-sources")?.tChart;
+  if (!chart || !(plan?.poison_words || plan?.superpower_words)) return null;
+  const words = (value: string | null | undefined) =>
+    value ? <p className="text-sm whitespace-pre-wrap text-ink/90 [overflow-wrap:anywhere]">{value}</p> : <p className="text-sm text-muted">Not yet.</p>;
+  return <TChart left={{ label: chart.left.label, body: words(plan.poison_words) }} right={{ label: chart.right.label, body: words(plan.superpower_words) }} />;
+}
+
+const IN_T_CHART = new Set<string>(["poison_words", "superpower_words"]);
+
 export function MentalDetail({ playerId, plan, canEdit }: { playerId: string; plan: MentalPlan | null; canEdit: boolean }) {
   const filled = plan ? MENTAL_FIELDS.filter((f) => plan[f.name]) : [];
+  // the T-chart's two fields show as a T-chart, under the rest
+  const grid = filled.filter((f) => !IN_T_CHART.has(f.name));
   return (
     <div className="flex flex-col gap-8">
       {filled.length === 0 ? (
         <p className="text-sm text-muted">No Mental GP yet.{canEdit && " Fill in what you have below; every part is optional."}</p>
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
-          {filled.map((f) => (
+          {grid.map((f) => (
             <section key={f.name} className={f.name === "focus_words" ? "md:col-span-2" : ""}>
               <DetailHeading>{f.label}</DetailHeading>
               <p className={`whitespace-pre-wrap ${f.name === "focus_words" ? "text-2xl font-semibold text-highlight" : "text-ink/90"}`}>
@@ -49,6 +64,7 @@ export function MentalDetail({ playerId, plan, canEdit }: { playerId: string; pl
           ))}
         </div>
       )}
+      <PlanTChart plan={plan} />
       {canEdit && (
         <Disclosure summary="Edit Mental GP" open={filled.length === 0}>
           <MentalForm playerId={playerId} plan={plan} />

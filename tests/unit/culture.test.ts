@@ -1,7 +1,9 @@
 // Run with: npm run test:unit
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PLEDGE_KEY, PLEDGE_MAX, cleanPledge, goalProgress, pledgeLine, pledgeStatus, sortGoals } from "../../src/lib/culture.ts";
+import {
+  PLEDGE_KEY, PLEDGE_MAX, RESET_WORD_MAX, RESET_WORDS, cleanPledge, cleanResetWords, goalProgress, pledgeLine, pledgeStatus, sortGoals,
+} from "../../src/lib/culture.ts";
 
 test("goal progress", () => {
   assert.equal(goalProgress({ target: 20, current: 5, achieved_at: null }), 25);
@@ -29,4 +31,15 @@ test("the pledge: one I will... that covers every standard", () => {
   assert.equal(pledgeStatus(null).signed, false);
   // a pledge saved before (a line per standard) still reads as written
   assert.equal(pledgeLine({ Hustle: "I will sprint", Respect: "I will listen" }), "I will sprint I will listen");
+});
+
+// Team Reset Words (user, 2026-12-15): three at most (the database checks the count and the total length)
+test("team reset words: trimmed, blanks dropped, three at most, each one short", () => {
+  assert.equal(RESET_WORDS, 3);
+  assert.deepEqual(cleanResetWords(["  Flush   it ", "", "Attack"]), { words: ["Flush it", "Attack"] });
+  assert.deepEqual(cleanResetWords([null, undefined, " "]), { words: [] });
+  assert.deepEqual(cleanResetWords(["a", "b", "c", "d"]), { words: ["a", "b", "c"] });
+  assert.deepEqual(cleanResetWords(["ok", "x".repeat(RESET_WORD_MAX + 1)]), { tooLong: 1 });
+  // three of the longest still fit the database's 72-character total
+  assert.ok(RESET_WORDS * RESET_WORD_MAX <= 72);
 });

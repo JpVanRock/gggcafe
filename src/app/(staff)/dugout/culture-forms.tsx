@@ -1,11 +1,11 @@
 "use client";
 
-// Coaches Dugout → Culture (Phase 5): the season motto, Team Season Goals and Player Spotlights.
+// Coaches Dugout → Culture (Phase 5): the season motto, Team Reset Words, Team Season Goals and Player Spotlights.
 import { useActionState } from "react";
 import { Field, FormMessage, inputClass } from "@/components/ui";
 import { initialFormState } from "@/lib/form";
-import { GOAL_PHASES, GOAL_PHASE_LABEL, MOTTO_MAX, SPOTLIGHT, type TeamGoal } from "@/lib/culture";
-import { saveGoal, saveMotto, saveSpotlight } from "./actions";
+import { GOAL_PHASES, GOAL_PHASE_LABEL, MOTTO_MAX, RESET_WORD_MAX, RESET_WORDS, SPOTLIGHT, type TeamGoal } from "@/lib/culture";
+import { saveGoal, saveMotto, saveResetWords, saveSpotlight } from "./actions";
 import { SubmitButton } from "@/components/submit-button";
 
 export function MottoForm({ teamId, motto }: { teamId: string; motto: string | null }) {
@@ -20,6 +20,34 @@ export function MottoForm({ teamId, motto }: { teamId: string; motto: string | n
       </div>
       <SubmitButton>Save motto</SubmitButton>
       <FormMessage error={state.error} saved={state.saved} fields={state.fields} />
+    </form>
+  );
+}
+
+/** Team Reset Words (user, 2026-12-15): three short words, side by side. */
+export function ResetWordsForm({ teamId, words }: { teamId: string; words: string[] }) {
+  const [state, action] = useActionState(saveResetWords, initialFormState);
+  const examples = ["Breathe", "Next", "Together"];
+  return (
+    <form action={action} className="flex flex-col gap-3">
+      <input type="hidden" name="team_id" value={teamId} />
+      <div className="grid gap-3 sm:grid-cols-3">
+        {Array.from({ length: RESET_WORDS }, (_, i) => (
+          <Field key={i} label={`Word ${i + 1}`}>
+            <input
+              name={`word_${i + 1}`}
+              maxLength={RESET_WORD_MAX}
+              defaultValue={words[i] ?? ""}
+              placeholder={examples[i]}
+              className={`${inputClass} font-display text-lg font-bold tracking-wide uppercase`}
+            />
+          </Field>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <SubmitButton>Save reset words</SubmitButton>
+        <FormMessage error={state.error} saved={state.saved} fields={state.fields} />
+      </div>
     </form>
   );
 }

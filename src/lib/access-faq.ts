@@ -36,7 +36,9 @@ export const FEATURE_SECTIONS: { title: string; features: Feature[] }[] = [
       { name: "Practice journal", detail: "A purpose before practice, what worked and what to fix after, and a weekly look-back.", standard: "yes", advanced: "yes" },
       { name: "My Journal", detail: "A pill in Mental GP: her notes and voice memos from sessions with her mentors. Hers and her parents'; she can share an entry with that mentor; coaches don't read it.", standard: "yes", advanced: "yes" },
       { name: "Video calls", detail: "Zoom calls a mentor or head coach books with her, held on GGG.Cafe; her parents are told and can join; a head coach can invite her mentors too; never recorded. A chat beside the video is saved with the call. Only where a site admin turned calls on for her team.", standard: "yes", advanced: "yes" },
-      { name: "Mental GP lessons", detail: "Eight short lessons for game moments (between pitches, big at-bats, nerves, errors, slumps, bad calls, her role, game day); her answer finishes each one, four of them build her Mental Game Plan, and an Up next pick follows her self-scan. With G3 Advanced, each links to the chapters that go deeper.", standard: "yes", advanced: "yes" },
+      { name: "Mental GP lessons", detail: "Nine short lessons for game moments (between pitches, big at-bats, nerves, errors, leaving the last game behind, bad calls, her role, game day, where confidence comes from); her answer finishes each one, five of them build her Mental Game Plan (the ninth with her Poison and Superpower T-chart), and an Up next pick follows her self-scan. With G3 Advanced, each links to the chapters that go deeper.", standard: "yes", advanced: "yes" },
+      { name: "Mental Game Plan Card", detail: "Her plan, her team's three Team Reset Words and her T-chart on a printable 4 × 6 card (a PDF from her Mental GP).", standard: "yes", advanced: "yes" },
+      { name: "Five wins after practice", detail: "After each practice the bell asks her for five things she did well, for three hours; her Five Wins score is the share of her last ten practices she logged.", standard: "yes", advanced: "yes" },
     ],
   },
   {

@@ -7,7 +7,8 @@ import { formatLongDateAt } from "@/lib/dates";
 import { sessionBySlug } from "@/lib/mental";
 import { MENTAL_LESSONS, lessonBySlug, lessonNeighbors, lessonNumber, type LessonTool } from "@/lib/mental-lessons";
 import { Badge } from "@/components/ui";
-import { LessonCallout, LessonPager, LessonPairs, LessonParagraphs, LessonPart, LessonSteps, LessonTakeaway } from "@/components/lesson-parts";
+import { LessonCallout, LessonCompare, LessonPager, LessonPairs, LessonParagraphs, LessonPart, LessonSteps, LessonTakeaway } from "@/components/lesson-parts";
+import { PlanTChart } from "../../../../mental";
 import { CHAPTERS } from "@/lib/advanced-book";
 import { loadMentalPlan } from "../../../../data";
 import { loadMentalLesson } from "../../../../mental-data";
@@ -49,7 +50,7 @@ export default async function MentalLessonPage({ params }: PageProps<"/players/[
   const player = await loadPlayer(supabase, playerId);
   const [work, plan, g3] = await Promise.all([
     loadMentalLesson(supabase, player.id, lesson.slug),
-    lesson.planField ? loadMentalPlan(supabase, player.id) : Promise.resolve(null),
+    lesson.planField || lesson.tChart ? loadMentalPlan(supabase, player.id) : Promise.resolve(null),
     lesson.deeper.length
       ? supabase.from("player_advanced_access").select("player_id").eq("player_id", player.id).maybeSingle()
       : Promise.resolve({ data: null }),
@@ -75,9 +76,21 @@ export default async function MentalLessonPage({ params }: PageProps<"/players/[
 
         <p className="max-w-3xl text-lg font-semibold">{lesson.summary}</p>
 
+        {lesson.keyLine && (
+          <LessonCallout label={lesson.keyLine.label}>
+            <p className="font-display text-2xl leading-tight font-bold tracking-wide text-highlight uppercase sm:text-3xl">{lesson.keyLine.text}</p>
+          </LessonCallout>
+        )}
+
         <LessonPart title="The idea">
           <LessonParagraphs paragraphs={lesson.idea} />
         </LessonPart>
+
+        {lesson.compare && (
+          <LessonPart title={lesson.compare.heading}>
+            <LessonCompare left={lesson.compare.left} right={lesson.compare.right} question={lesson.compare.question} />
+          </LessonPart>
+        )}
 
         <LessonPart title="How to do it">
           <LessonSteps steps={lesson.steps} />
@@ -141,9 +154,21 @@ export default async function MentalLessonPage({ params }: PageProps<"/players/[
               answer={answer}
               done={done}
               planLabel={planLabel}
+              tChart={
+                lesson.tChart && { ...lesson.tChart, poison: plan?.poison_words ?? null, superpower: plan?.superpower_words ?? null }
+              }
             />
           ) : (
             <div className="flex max-w-3xl flex-col gap-2">
+              {lesson.tChart && (
+                <div className="mb-3">
+                  {plan?.poison_words || plan?.superpower_words ? (
+                    <PlanTChart plan={plan} />
+                  ) : (
+                    <p className="text-sm text-muted">Her T-chart isn&apos;t filled in yet.</p>
+                  )}
+                </div>
+              )}
               <p className="text-sm font-semibold">{lesson.reflect.prompt}</p>
               {answer ? (
                 <p className="text-sm whitespace-pre-wrap text-ink/90">{answer}</p>

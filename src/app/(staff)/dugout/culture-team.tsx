@@ -13,6 +13,19 @@ const heading = `text-pink-soft ${groupLabelClass}`;
 export type Spotlight = { id: string; player_name: string; jersey: string | null; headline: string; body: string; published_on: string };
 type Pledge = { player_id: string; lines: Record<string, string>; signed_at: string | null };
 
+/** Team Reset Words as the team sees them: three bold chips (user, 2026-12-15). */
+export function ResetWords({ words }: { words: string[] }) {
+  return (
+    <ul className="flex flex-wrap gap-2" aria-label="Team Reset Words">
+      {words.map((w) => (
+        <li key={w} className="rounded-lg bg-pink px-3 py-1.5 font-display text-lg font-bold tracking-wide text-on-accent uppercase">
+          {w}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function GoalsBoard({ goals, teamId, editor }: { goals: TeamGoal[]; teamId?: string; editor?: boolean }) {
   if (goals.length === 0) return <EmptyState>No season goals yet.</EmptyState>;
   return (

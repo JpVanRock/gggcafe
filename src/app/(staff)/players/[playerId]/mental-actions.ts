@@ -4,10 +4,11 @@
 // checks, the monthly self-scan, guided sessions and the practice journal. The
 // player edits her own; coaches can too (actForCheck). RLS checks it again.
 import { refresh } from "next/cache";
-import { actForCheck, actorCheck } from "@/lib/auth";
+import { actForCheck, actorCheck, getMyPlayerIds } from "@/lib/auth";
+import { WIN_MAX, WINS_PER_PRACTICE, cleanWins, openPractices } from "@/lib/five-wins";
 import { createClient } from "@/lib/supabase/server";
 import { friendlyDbError, text, type FormState, invalid } from "@/lib/form";
-import { LESSON_ANSWER_MAX, lessonBySlug, type LessonPlanField } from "@/lib/mental-lessons";
+import { LESSON_ANSWER_MAX, T_CHART_MAX, lessonBySlug, type LessonPlanField } from "@/lib/mental-lessons";
 import { isUuid } from "@/lib/softball";
 import { MENTAL_FIELDS } from "./shared";
 import { isISODate, isoWeekday, todayISO, weekStart } from "@/lib/dates";
@@ -198,6 +199,7 @@ export async function saveMentalPlan(_prev: FormState, fd: FormData): Promise<Fo
 /**
  * A lesson: her answer to its question. The first save marks the lesson done (and keeps that date).
  * A lesson with a plan field saves the answer into her Mental Game Plan instead, so there's one copy.
+ * A lesson with a T-chart (Lesson 9) also needs both sides, which save to her plan's poison and superpower words.
  */
 export async function saveMentalLesson(_prev: FormState, fd: FormData): Promise<FormState> {
   return runAction(async () => {
@@ -208,17 +210,27 @@ export async function saveMentalLesson(_prev: FormState, fd: FormData): Promise<
     const answer = text(fd, "answer");
     if (!answer) return invalid("answer", "Write your answer to finish the lesson.");
     if (answer.length > LESSON_ANSWER_MAX) return invalid("answer", `Keep it under ${LESSON_ANSWER_MAX} characters.`);
+    const chart = lesson.tChart
+      ? { poison_words: text(fd, "poison_words"), superpower_words: text(fd, "superpower_words") }
+      : null;
+    if (chart) {
+      for (const [name, side] of [["poison_words", lesson.tChart!.left], ["superpower_words", lesson.tChart!.right]] as const) {
+        const value = chart[name];
+        if (!value) return invalid(name, `Write your ${side.label.toLowerCase()} words to finish the lesson.`);
+        if (value.length > T_CHART_MAX) return invalid(name, `Keep it under ${T_CHART_MAX} characters.`);
+      }
+    }
     const supabase = await createClient();
     const { data: before } = must(
       await supabase.from("player_mental_lessons").select("completed_at").eq("player_id", who.playerId).eq("lesson", lesson.slug).maybeSingle(),
     );
-    if (lesson.planField) {
+    if (lesson.planField || chart) {
       const { data: auth } = await supabase.auth.getClaims();
-      const field = { [lesson.planField]: answer } as Partial<Record<LessonPlanField, string>>;
+      const field = (lesson.planField ? { [lesson.planField]: answer } : {}) as Partial<Record<LessonPlanField, string>>;
       must(
         await supabase
           .from("mental_game_plans")
-          .upsert({ player_id: who.playerId, ...field, updated_by: auth?.claims?.sub ?? null }, { onConflict: "player_id" }),
+          .upsert({ player_id: who.playerId, ...field, ...chart, updated_by: auth?.claims?.sub ?? null }, { onConflict: "player_id" }),
       );
     }
     const now = new Date().toISOString();
@@ -233,6 +245,48 @@ export async function saveMentalLesson(_prev: FormState, fd: FormData): Promise<
         },
         { onConflict: "player_id,lesson" },
       ),
+    );
+    refresh();
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Five wins after practice (user, 2026-12-15)
+// ---------------------------------------------------------------------------
+
+/**
+ * Her five wins from a practice: only she logs them, for a practice of hers that ended within the last day, once.
+ * Logging clears the practice's alert.
+ */
+export async function saveFiveWins(_prev: FormState, fd: FormData): Promise<FormState> {
+  return runAction(async () => {
+    const playerId = text(fd, "player_id");
+    const eventId = text(fd, "event_id");
+    if (!isUuid(playerId) || !isUuid(eventId)) return failed(STALE);
+    if (!(await getMyPlayerIds()).includes(playerId)) return failed("Only the player logs her five wins.");
+    const names = Array.from({ length: WINS_PER_PRACTICE }, (_, i) => `win_${i + 1}`);
+    const cleaned = cleanWins(names.map((n) => text(fd, n)));
+    if ("missing" in cleaned) return invalid(names[cleaned.missing], `List ${WINS_PER_PRACTICE} things you did well.`);
+    if ("tooLong" in cleaned) return invalid(names[cleaned.tooLong], `Keep each one under ${WIN_MAX} characters.`);
+    const supabase = await createClient();
+    const { data } = must(await supabase.rpc("five_wins", { p_player_id: playerId }));
+    const practice = (data ?? []).find((p) => p.event_id === eventId);
+    if (practice?.wins?.length) return failed("You already logged this practice.");
+    if (!practice || !openPractices([practice]).length) return failed("That practice is closed: you can log a practice until a day after it ends.");
+    must(
+      await supabase
+        .from("practice_wins")
+        .insert({ player_id: playerId, event_id: eventId, practice_on: practice.practice_on, wins: cleaned.wins }),
+    );
+    // the alert goes away once she's logged it
+    must(
+      await supabase
+        .from("notifications")
+        .update({ read_at: new Date().toISOString() })
+        .eq("kind", "five-wins")
+        .eq("player_id", playerId)
+        .like("href", `%practice=${eventId}`)
+        .is("read_at", null),
     );
     refresh();
   });

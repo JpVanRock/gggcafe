@@ -216,26 +216,40 @@ export async function switchedOff(feature: SwitchKey, { playerId, teamId }: { pl
 }
 
 /**
- * For a player's dashboard: staff, or the player herself. Others are sent home. With `feature`
- * (a section's Switchboard key), a player or parent whose head coach turned it off goes back to
- * her menu, which says so.
+ * Who may open a player's page, without redirecting: her page access, or where to send the visitor instead. For
+ * requirePlayerPage, and for a route that answers with a file (her Mental Game Plan Card PDF).
  */
-export async function requirePlayerPage(playerId: string, feature?: SwitchKey): Promise<PlayerPageAccess> {
+export async function checkPlayerPage(playerId: string, feature?: SwitchKey): Promise<{ access: PlayerPageAccess } | { redirect: string }> {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) return { redirect: "/login" };
   const canManage = Boolean(user.staff && canEdit(user.staff.role));
-  if (user.staff) return { user, canManage, canAct: canManage, isSelf: false };
+  if (user.staff) return { access: { user, canManage, canAct: canManage, isSelf: false } };
   const mine = await getMyPlayerIds();
   const isSelf = mine.includes(playerId);
   // her approved parent: what she sees, read only (the database gives parents no writes)
   const isParent = !isSelf && (await getMyChildIds()).includes(playerId);
   // not hers to see: the dashboard sends each account to its own home (player, parent, mentor, coach sign-up)
-  if (!isSelf && !isParent) redirect(mine.length ? "/me" : "/dashboard");
+  if (!isSelf && !isParent) return { redirect: mine.length ? "/me" : "/dashboard" };
   const off = await getPlayerFeaturesOff(playerId);
   // her head coach turned off parents' View as player
-  if (isParent && off.has("parent.view_as")) redirect("/family");
-  if (feature && off.has(feature)) redirect(`/players/${playerId}?off=${feature}`);
-  return isSelf ? { user, canManage: false, canAct: true, isSelf: true } : { user, canManage: false, canAct: false, isSelf: false, isParent: true };
+  if (isParent && off.has("parent.view_as")) return { redirect: "/family" };
+  if (feature && off.has(feature)) return { redirect: `/players/${playerId}?off=${feature}` };
+  return {
+    access: isSelf
+      ? { user, canManage: false, canAct: true, isSelf: true }
+      : { user, canManage: false, canAct: false, isSelf: false, isParent: true },
+  };
+}
+
+/**
+ * For a player's dashboard: staff, or the player herself. Others are sent home. With `feature`
+ * (a section's Switchboard key), a player or parent whose head coach turned it off goes back to
+ * her menu, which says so.
+ */
+export async function requirePlayerPage(playerId: string, feature?: SwitchKey): Promise<PlayerPageAccess> {
+  const checked = await checkPlayerPage(playerId, feature);
+  if ("redirect" in checked) redirect(checked.redirect);
+  return checked.access;
 }
 
 /** For server actions on one player's data: an error message unless coach/admin or the player herself. */

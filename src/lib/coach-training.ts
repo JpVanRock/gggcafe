@@ -57,7 +57,7 @@ export const COACH_MODULES: CoachModule[] = [
       hint: "Think about your tone and your face too, not just the words.",
     },
     takeaway: "Say what you want to see. She'll hear it again when it counts.",
-    pairsWith: ["between-pitches"],
+    pairsWith: ["between-pitches", "confidence-sources"],
   },
   {
     slug: "after-mistakes",
@@ -237,7 +237,7 @@ export const COACH_MODULES: CoachModule[] = [
       "Teams build that with shared habits. Keep them simple, make sure everyone knows them, and have your leaders model them.",
     ],
     steps: [
-      { title: "Pick a team reset", text: "A call and a move the whole field does after a big hit or an error: the catcher calls it, gloves up, everyone answers. Practice it until it's automatic." },
+      { title: "Pick a team reset", text: "A call and a move the whole field does after a big hit or an error: the catcher calls it, gloves up, everyone answers. Practice it until it's automatic. Put your three Team Reset Words on Dugout → Culture: they print on every player's Mental Game Plan Card." },
       { title: "Give everyone a dugout job", text: "Charting pitches, tracking signs, reminding the defense of the outs, leading the energy. Nobody's just watching." },
       { title: "Let your captains lead it", text: "Teach your leaders to start the reset, to get to a teammate after a mistake and to keep the dugout loud and positive when it's tight." },
       { title: "Celebrate the process", text: "The walk that started the rally, the backup that saved a base, the great flush after an error. Your team will chase what you celebrate." },

@@ -126,3 +126,9 @@ test("status chips and counts use Badge, badgeClass or CountBadge", () => {
   const chips = find(/className=["`{][^"`]*\brounded\b[^"`]*\bpx-(?:1|1\.5|2) py-(?:px|0\.5)\b[^"`]*\bfont-(?:mono|sans) text-2xs font-bold\b[^"`]*/, (p) => p === "components/ui.tsx");
   assert.deepEqual(chips, []);
 });
+
+// cardClass and buttonStyles are functions: dropped into a class string without being called, the function's own
+// source becomes the class list and the card loses its look (2026-12-15). tsc can't see it inside a template.
+test("class helpers that are functions are called, not pasted into a class string", () => {
+  assert.deepEqual(find(/\$\{(?:cardClass|buttonStyles)\}/), [], "call it: ${cardClass()} / buttonStyles(\"secondary\")");
+});

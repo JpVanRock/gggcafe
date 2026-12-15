@@ -81,3 +81,15 @@ export async function loadJournalWeek(supabase: Supabase, playerId: string, mond
     practiceDays,
   };
 }
+
+/**
+ * Her team's Team Reset Words (Dugout → Culture, user 2026-12-15): from the first of her current teams that has
+ * them, with that team's name. For her Mental GP and her Mental Game Plan Card.
+ */
+export async function loadResetWords(supabase: Supabase, playerId: string): Promise<{ team: string; words: string[] } | null> {
+  const ids = await activeTeamIds(supabase, playerId);
+  if (!ids.length) return null;
+  const { data } = await supabase.from("team_culture").select("reset_words, team:teams(name)").in("team_id", ids);
+  const found = (data ?? []).find((c) => c.reset_words?.length);
+  return found ? { team: found.team?.name ?? "", words: found.reset_words } : null;
+}

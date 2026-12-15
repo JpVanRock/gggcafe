@@ -18,3 +18,8 @@
 - Spotlight media-day graphic: `/players/[id]/spotlight/[spotlightId]` (`keep-night` card).
 - Leadership Guide Extra Reps: a "Know your why" shelf (3 reps; 25 Extra Reps now).
 - DB tests: `tests/db/culture_team.test.sql`.
+- Team Reset Words (user, 2026-12-15; migration 20261215153923): three words the team uses to reset when something
+  isn't going its way, set by the head coach on Coaches Dugout → Culture (`ResetWordsForm`, `saveResetWords`,
+  `team_culture.reset_words`, up to 24 characters each, `cleanResetWords` in `src/lib/culture.ts`). They show as pink
+  chips (`ResetWords`), on each player's Mental GP under her plan, and print on her Mental Game Plan Card
+  (docs/features/mental-game.md). The coach module "A Team That Resets Together" points to them.

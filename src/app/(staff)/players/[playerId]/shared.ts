@@ -7,6 +7,9 @@ export const MENTAL_FIELDS = [
   { name: "reset_routine", label: "Reset routine", hint: "After a mistake or a bad at-bat" },
   { name: "confidence_statements", label: "Confidence statements", hint: "What the player believes about their game" },
   { name: "pressure_plan", label: "Big-moment plan", hint: "Bases loaded, last inning, two strikes" },
+  // Lesson 9's T-chart (user, 2026-12-15): shown side by side, and printed on her Mental Game Plan Card
+  { name: "poison_words", label: "Poison words", hint: "The words you use when you're frustrated: the ones to avoid" },
+  { name: "superpower_words", label: "Superpower words", hint: "What you'd say to encourage your best friend if they were struggling" },
   { name: "notes", label: "Notes", hint: "Anything else" },
 ] as const;
 

@@ -1,4 +1,4 @@
-// Mental GP lessons (Standard, user 2026-11-12): eight short lessons that put the
+// Mental GP lessons (Standard, user 2026-11-12): nine short lessons (the ninth added 2026-12-15) that put the
 // mental game to work in real game moments. Each one has the idea, the steps to build
 // her own version, what it looks like at each position, a rep for practice, a
 // question she answers, and the Mental GP tools that go with it.
@@ -23,8 +23,12 @@ export type MentalLesson = {
   minutes: number;
   /** one line for the list */
   summary: string;
+  /** one line set large before the idea (Lesson 3's equation; user, 2026-12-15) */
+  keyLine?: { label: string; text: string };
   /** the idea, in a few short paragraphs */
   idea: string[];
+  /** two lists side by side, and the question that goes with them (Lesson 9's confidence sources) */
+  compare?: { heading: string; left: { label: string; items: string[] }; right: { label: string; items: string[] }; question: string };
   /** how to build it, step by step */
   steps: { title: string; text: string }[];
   /** what it looks like in a game, by position or by situation */
@@ -35,6 +39,9 @@ export type MentalLesson = {
   reflect: { prompt: string; hint: string };
   /** her answer saves to this Mental Game Plan field (and shows there) */
   planField?: LessonPlanField;
+  /** a T-chart she fills in with her answer: left saves to her plan's poison_words, right to superpower_words
+   * (Lesson 9; user, 2026-12-15: it also prints on her Mental Game Plan Card) */
+  tChart?: { left: TChartSide; right: TChartSide };
   /** the one line to remember */
   lockIn: string;
   tools: LessonTool[];
@@ -44,7 +51,12 @@ export type MentalLesson = {
   deeper: string[];
 };
 
+/** One side of a lesson's T-chart: its word, the question and what her answers are. */
+export type TChartSide = { label: string; prompt: string; note: string };
+
 export const LESSON_ANSWER_MAX = 1500;
+/** each side of the T-chart (mental_game_plans.poison_words / superpower_words) */
+export const T_CHART_MAX = 500;
 
 export const MENTAL_LESSONS: MentalLesson[] = [
   {
@@ -123,21 +135,23 @@ export const MENTAL_LESSONS: MentalLesson[] = [
     title: "Nerves Mean You're Ready",
     minutes: 5,
     summary: "Butterflies aren't a warning sign. Learn to read them and use them.",
+    keyLine: { label: "The nervousness equation", text: "Nervousness = Excitement + Worry" },
     idea: [
-      "A pounding heart, butterflies, sweaty hands: that's your body getting ready to compete. It feels almost exactly like being excited. What changes is the story you tell yourself about it.",
-      "Telling yourself to calm down rarely works when your heart is racing. Telling yourself \"I'm ready, this is my body getting going\" works better, because it's true.",
-      "Nerves mean you care about the game. That's not something to get rid of. It's something to use.",
+      "What does it feel like when you're nervous? What does it feel like when you're excited? Both can feel like you're about to get on a rollercoaster: a pounding heart, butterflies, sweaty hands. The only difference is the words you use to describe the feeling.",
+      "So tell yourself: \"This is what it feels like to be excited.\" Telling yourself to calm down rarely works when your heart is racing. Calling it excitement works, because it's true.",
+      "Most athletes get butterflies from time to time. That's normal. It's your body getting your muscles ready to perform in the moment. It's a good thing, and it means you care about the game, so embrace it.",
+      "If you're someone who doesn't get nervous often, that's great too. It means you're confidently prepared.",
     ],
     steps: [
       { title: "Notice it", text: "Name what you feel without judging it: \"Heart's going, hands are cold.\" Naming it takes some of the power out of it." },
-      { title: "Rename it", text: "Swap \"I'm nervous\" for \"I'm ready\" or \"I'm fired up.\" Say it like you mean it." },
+      { title: "Rename it", text: "Swap \"I'm nervous\" for \"This is what it feels like to be excited.\" Say it like you mean it." },
       { title: "Check your number", text: "Rate yourself 1 to 10 against your zone. In it, use it. Over it, a long breath out, loose jaw, slow walk. Under it, move your feet and turn your voice up." },
       { title: "Give the energy a job", text: "Point it at something: your first throw, your first ground ball, the first pitch you see. Energy with a target is fuel." },
     ],
     rep: "Before your next scrimmage or game, run the check-in: notice it, rename it, rate yourself, and log it as an intensity check. After the game, compare how you played with your number.",
     reflect: {
       prompt: "What do nerves feel like in your body, and what will you tell yourself when they show up?",
-      hint: "Example: \"My legs feel shaky and I want to rush. I'll tell myself: I'm ready, this is my body getting going.\"",
+      hint: "Example: \"My legs feel shaky and I want to rush. I'll tell myself: this is what it feels like to be excited.\"",
     },
     lockIn: "Nerves are fuel. Point them at the next pitch.",
     tools: ["intensity", "session:box-breathing"],
@@ -183,10 +197,11 @@ export const MENTAL_LESSONS: MentalLesson[] = [
   },
   {
     slug: "slumps",
-    title: "Climbing Out of a Slump",
+    title: "Time Traveling Not Allowed",
     minutes: 6,
-    summary: "Bad weekends happen. How to stop pressing, measure what you control and keep helping your team.",
+    summary: "Replaying the last game won't change it. Leave it in the past, stop pressing and get ready for the next one.",
     idea: [
+      "We can only be at our best if we move on from the past. Great athletes learn not to go back and replay mistakes in their head. Instead, they decide to focus on preparing for the next competition.",
       "Every player hits a stretch where nothing falls. The slump isn't the real problem. Pressing is: trying harder and harder to force a result until you're tight, rushed and thinking about everything except the next pitch.",
       "Getting out is mostly mental. Measure what you control, build your confidence on evidence instead of results, and keep finding ways to help your team while the results come back.",
     ],
@@ -308,6 +323,42 @@ export const MENTAL_LESSONS: MentalLesson[] = [
     tools: ["intensity", "session:game-face", "session:lock-in-inning", "journal"],
     skills: ["preparation", "focus"],
     deeper: ["pre-game", "between-innings"],
+  },
+  {
+    slug: "confidence-sources",
+    title: "Where Does Confidence Come From?",
+    minutes: 7,
+    summary: "Outer sources come and go. Build your confidence on the ones you control, and know your poison and superpower words.",
+    idea: [
+      "Confidence has to come from somewhere. Some of it comes from outside you: what other people say about you, how you stack up against teammates, how your last game went. Some of it comes from inside: the work you put in, the way you talk to yourself and the courage to compete anyway.",
+      "Outer sources come and go. One bad weekend, a quiet coach or a teammate's hot streak can take them away overnight. Inner sources are yours to build, and nobody can take them from you.",
+      "The words you use are part of it. Everyone has poison words, the things they say to themselves when they're frustrated, and superpower words, the things they'd say to a best friend who was struggling. Your T-chart puts yours side by side.",
+    ],
+    compare: {
+      heading: "Where do you get your confidence from?",
+      left: { label: "Outer sources", items: ["Validation from others", "Comparison to others", "Recent success"] },
+      right: { label: "Inner sources", items: ["Practice & preparation", "Mindset & self-talk", "Courage"] },
+      question: "Which source are you depending on?",
+    },
+    steps: [
+      { title: "Find your source", text: "Look at the two lists. If your confidence rises and falls with compliments, comparisons and your last game, you're running on outer sources. Start building the inner ones." },
+      { title: "Fill in your T-chart", text: "On the left, your poison: the words you use when you're frustrated. On the right, your superpower: what you'd say to encourage your best friend if they were struggling." },
+      { title: "Pick one area", text: "What's one area you want to do better? Invest 15 to 18 minutes a day in it until you feel confident in that skill. Confidence you earn in practice is the kind that lasts." },
+      { title: "Check who's running the show", text: "When you find yourself struggling, ask: are my superpowers running the show right now, or is poison? If it's poison, swap in a superpower word." },
+    ],
+    rep: "At your next practice, catch one poison word, in your head or out loud, and swap it for a superpower word. Then put your first 15 minutes into your one area.",
+    reflect: {
+      prompt: "What's one area you want to do better, and when will you put in your 15 to 18 minutes a day?",
+      hint: "Example: \"Backhands. 15 minutes off the wall after school, every day, until they feel automatic.\"",
+    },
+    tChart: {
+      left: { label: "Poison", prompt: "What words do you use when you're frustrated?", note: "These are your poison words. They're the ones to avoid." },
+      right: { label: "Superpower", prompt: "What words would you use to encourage your best friend if they were struggling?", note: "These are your superpower words." },
+    },
+    lockIn: "Who's running the show right now: your superpowers or poison?",
+    tools: ["scan", "journal"],
+    skills: ["confidence", "self_talk"],
+    deeper: ["mental-toughness"],
   },
 ];
 

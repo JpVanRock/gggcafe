@@ -1,6 +1,6 @@
 // Building blocks for the Mental GP lessons and the coaches' Mental Game course
-// (user, 2026-11-12): a labeled part, numbered steps, a callout, the takeaway, and
-// the links to the lesson before and after. Server components.
+// (user, 2026-11-12): a labeled part, numbered steps, a callout, two lists compared, a T-chart, the takeaway,
+// and the links to the lesson before and after. Server components.
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SpeedStripes } from "@/components/athletic";
@@ -65,6 +65,58 @@ export function LessonCallout({ label, children }: { label: string; children: Re
     <div className="max-w-3xl rounded-2xl border border-neon-edge/40 bg-neon/5 p-5">
       <p className={eyebrowClass}>{label}</p>
       <div className="mt-2">{children}</div>
+    </div>
+  );
+}
+
+/** Two lists side by side with "vs." between, then the question (Lesson 9's confidence sources; user, 2026-12-15). */
+export function LessonCompare({
+  left,
+  right,
+  question,
+}: {
+  left: { label: string; items: string[] };
+  right: { label: string; items: string[] };
+  question: string;
+}) {
+  const side = (s: { label: string; items: string[] }) => (
+    <div className="rounded-2xl border border-navy-600 bg-navy-900/60 p-4">
+      <h3 className="font-display font-bold tracking-wide text-highlight uppercase">{s.label}</h3>
+      <ul className="mt-2 flex flex-col gap-1 text-sm text-ink/90">
+        {s.items.map((it) => (
+          <li key={it} className="flex gap-2">
+            <span aria-hidden className="text-link">
+              —
+            </span>
+            {it}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+  return (
+    <div className="flex max-w-3xl flex-col gap-3">
+      <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        {side(left)}
+        <p className="text-center font-display text-sm font-bold tracking-widest text-muted uppercase">vs.</p>
+        {side(right)}
+      </div>
+      <p className="font-semibold">{question}</p>
+    </div>
+  );
+}
+
+/**
+ * A T-chart: two labeled columns under one rule, split down the middle (Lesson 9's Poison and Superpower words, on
+ * the lesson, her Mental GP and her Mental Game Plan Card). The bodies are text or form fields.
+ */
+export function TChart({ left, right }: { left: { label: string; body: ReactNode }; right: { label: string; body: ReactNode } }) {
+  return (
+    <div className="grid max-w-3xl grid-cols-2">
+      <h3 className="border-r-2 border-b-2 border-navy-600 px-3 pb-2 font-display text-lg font-bold tracking-wide text-danger uppercase">{left.label}</h3>
+      <h3 className="border-b-2 border-navy-600 px-3 pb-2 font-display text-lg font-bold tracking-wide text-highlight uppercase">{right.label}</h3>
+      <div className="min-w-0 border-r-2 border-navy-600 px-3 pt-3 pb-1">{left.body}</div>
+      <div className="min-w-0 px-3 pt-3 pb-1">{right.body}</div>
     </div>
   );
 }

@@ -8,8 +8,10 @@ import {
   ADJUSTMENT_MAX, CONTEXT_LABEL, DEFAULT_ZONE, INTENSITY_CONTEXTS, INTENSITY_LEVELS, JOURNAL_LIMITS, JOURNAL_PROMPTS, SCAN_LABELS,
   SCAN_NOTE_MAX, SCAN_SKILLS, ZONE_TIP, zoneStatus,
 } from "@/lib/mental";
-import { LESSON_ANSWER_MAX } from "@/lib/mental-lessons";
-import { logIntensity, saveJournalEntry, saveJournalWeek, saveMentalLesson, saveScan, saveZone } from "./mental-actions";
+import { LESSON_ANSWER_MAX, T_CHART_MAX, type TChartSide } from "@/lib/mental-lessons";
+import { TChart } from "@/components/lesson-parts";
+import { logIntensity, saveFiveWins, saveJournalEntry, saveJournalWeek, saveMentalLesson, saveScan, saveZone } from "./mental-actions";
+import { WIN_MAX, WINS_PER_PRACTICE } from "@/lib/five-wins";
 import { SubmitButton } from "@/components/submit-button";
 
 const pill =
@@ -224,6 +226,7 @@ export function LessonAnswerForm({
   answer,
   done,
   planLabel,
+  tChart,
 }: {
   playerId: string;
   lesson: string;
@@ -233,17 +236,61 @@ export function LessonAnswerForm({
   done: boolean;
   /** the Mental Game Plan field the answer saves to, when it has one */
   planLabel?: string;
+  /** the lesson's T-chart (Lesson 9) and her words already in her plan: filled in with the answer */
+  tChart?: { left: TChartSide; right: TChartSide; poison: string | null; superpower: string | null };
 }) {
   const [state, action] = useActionState(saveMentalLesson, initialFormState);
+  const side = (s: TChartSide, name: string, value: string | null) => (
+    <Field label={s.prompt} hint={`${s.note} Saves to your Mental Game Plan.`}>
+      <textarea name={name} rows={6} maxLength={T_CHART_MAX} defaultValue={value ?? ""} className={inputClass} />
+    </Field>
+  );
   return (
     <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="player_id" value={playerId} />
       <input type="hidden" name="lesson" value={lesson} />
+      {tChart && (
+        <div className="mb-3">
+          <TChart
+            left={{ label: tChart.left.label, body: side(tChart.left, "poison_words", tChart.poison) }}
+            right={{ label: tChart.right.label, body: side(tChart.right, "superpower_words", tChart.superpower) }}
+          />
+        </div>
+      )}
       <Field label={prompt} hint={planLabel ? `${hint} Saves to your Mental Game Plan as "${planLabel}."` : hint}>
         <textarea name="answer" rows={5} maxLength={LESSON_ANSWER_MAX} defaultValue={answer ?? ""} className={inputClass} />
       </Field>
       <div className="flex flex-wrap items-center gap-4">
         <SubmitButton>{done ? "Update my answer" : "Save and finish the lesson"}</SubmitButton>
+        <FormMessage error={state.error} saved={state.saved} fields={state.fields} />
+      </div>
+    </form>
+  );
+}
+
+/** Five wins from a practice (user, 2026-12-15): five short lines, numbered like the rest of her Mental GP. */
+export function FiveWinsForm({ playerId, eventId }: { playerId: string; eventId: string }) {
+  const [state, action] = useActionState(saveFiveWins, initialFormState);
+  const examples = ["Hit the cutoff every time", "Loud in the dugout", "Ran out every ball", "Took my reset after the error", "Stayed through the outside pitch"];
+  return (
+    <form action={action} className="flex flex-col gap-3">
+      <input type="hidden" name="player_id" value={playerId} />
+      <input type="hidden" name="event_id" value={eventId} />
+      <ol className="flex flex-col gap-2">
+        {Array.from({ length: WINS_PER_PRACTICE }, (_, i) => (
+          <li key={i} className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-2">
+            <span aria-hidden className="font-display text-xl font-bold text-highlight tabular-nums">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <label className="min-w-0">
+              <span className="sr-only">Win {i + 1}</span>
+              <input name={`win_${i + 1}`} maxLength={WIN_MAX} placeholder={examples[i]} className={inputClass} />
+            </label>
+          </li>
+        ))}
+      </ol>
+      <div className="flex flex-wrap items-center gap-4">
+        <SubmitButton>Log my five wins</SubmitButton>
         <FormMessage error={state.error} saved={state.saved} fields={state.fields} />
       </div>
     </form>

@@ -9,7 +9,9 @@
   routine they show in TWIS with "Start →", "Log it" ticks today's check (streaks, achievements, "Locked In"), and
   `private.offseason_tally` leaves mental routines out of Leaderboard session points. TWIS items can carry a `link`
   (practice days: "Journal →").
-- Lessons (user, 2026-11-12; migration 20261112023653): eight Standard lessons first on her Mental GP (`#lessons`),
+- Lessons (user, 2026-11-12; migration 20261112023653): eight Standard lessons at the top of her Mental GP (`#lessons`;
+  user, 2026-12-15: "move the lessons to the top of the page": `MentalLessons` above her plan, which has its own
+  "Mental Game Plan" heading (`#plan`), then the tools; a mentor's view of her still shows the plan first),
   content in `src/lib/mental-lessons.ts` (no imports, unit-tested; slugs are stored, never rename, append only), page
   `/mental/lessons/[slug]` (the idea, steps to build her own version, by position or situation, a rep for practice,
   "Lock it in", links to her Mental GP tools, prev/next; parts in `components/lesson-parts.tsx`).
@@ -31,6 +33,31 @@
   `coach_mental_lessons` (exception to staff RLS: each staff member keeps their own, viewers included; admins read
   everyone's and see a staff progress list). The course page also shows the team's progress on the player lessons.
 - Mentors read her zone, intensity checks and self-scans, not the journal or her lesson answers (except what's in her plan).
+- Lessons changed 2026-12-15 (user): Lesson 3 (`nerves`) leads with "Nervousness = Excitement + Worry" (`keyLine`, set
+  large before the idea) and "This is what it feels like to be excited"; Lesson 5 (slug `slumps`, stored, unchanged) is
+  now "Time Traveling Not Allowed" (move on from the past, prepare for the next one); Lesson 9 (`confidence-sources`,
+  "Where Does Confidence Come From?") compares outer and inner sources (`compare`), gives the 15 to 18 minutes a day
+  action, and has a T-chart (`tChart`, `TChart` in `components/lesson-parts.tsx`): Poison (words she uses when she's
+  frustrated) and Superpower (what she'd tell a struggling best friend). Both sides are required to finish it and save
+  to her plan (`mental_game_plans.poison_words` / `superpower_words`, 500 characters each, migration
+  20261215153923), shown as a T-chart under her plan (`PlanTChart` in `mental.tsx`); the lesson's own answer is her
+  one area. The coach module "Your Words Become Her Self-Talk" pairs with it.
+- Her Mental GP page (user, 2026-12-15): the lessons, then her plan (with her team's Team Reset Words and "Print my
+  Mental Game Plan Card"), then Five wins after practice (`#wins`), then the tools.
+- Mental Game Plan Card (user, 2026-12-15): `/players/[playerId]/mental/card/pdf` (`card/pdf/route.ts`,
+  `src/lib/pdf/mental-card-pdf.tsx`), a 4 × 6 in card, front and back, on white paper: her name, number, team and
+  position; focus words; the Team Reset Words (Dugout → Culture); her four routines; on the back the T-chart, her
+  confidence statements and Lesson 9's line. Blank parts print as lines to write on; long answers are cut to fit.
+  Whoever can open her Mental GP can print it (`checkPlayerPage` in `src/lib/auth.ts`).
+- Five wins after practice (user, 2026-12-15; migration 20261215153926): after each team practice (a `team_events`
+  row of kind practice; it ends at its end time, else two hours after it starts, America/New_York), every player's
+  own login gets a `five-wins` notification for three hours (`notifications.expires_at`; the bell and /notifications
+  leave expired ones out), from `private.send_five_wins()` every ten minutes (pg_cron). She lists five things she did
+  well on `/mental/five-wins` (`practice_wins`, five lines up to 200 characters; `saveFiveWins`), up to a day after
+  the practice; logging clears the alert. Her Five Wins score (`src/lib/five-wins.ts`) is the share of her last ten
+  practices she logged, from `five_wins(player)` (her current teams' practices from 2026-12-15 on); it counts only
+  this. She writes; coaches and her parents read; mentors don't. Off with the Mental GP (Switchboard `player.mental`).
+  Phones don't buzz: there's no push (no service worker), so the bell shows when she opens the app.
 - My signals archived (user, 2026-11-23: "archive the green yellow red section … remove references in any training";
   migration 20261123113941): the green / yellow / red signs and releases are no longer shown or edited anywhere. Their
   columns on `mental_game_plans` (`green_signs`, `yellow_signs`, `red_signs`, `yellow_release`, `red_release`) keep what

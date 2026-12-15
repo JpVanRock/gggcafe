@@ -165,7 +165,10 @@ const bp_rounds: Row[] = [
 ];
 const bullpen_scripts: Row[] = [{ id: id("cdcd00", 1), team_id: T.us, name: "Command day", notes: null, pitches: [{ pitch: "Drop", zone: 8, intent: "strike" }, { pitch: "Rise", zone: 2, intent: "up", count: "0-2" }] }];
 const player_spotlights: Row[] = [{ id: id("cece00", 1), team_id: T.us, player_id: maya, player_name: "Maya Torres", jersey: "2", headline: "Engine of the infield", body: "Leads the team in steals.", published_on: "2026-11-02" }];
-const team_culture: Row[] = [{ team_id: T.us, headline: "Compete. Connect. Elevate.", statement: "We show up for each other.", motto: "Every pitch" }];
+// Team Reset Words (2026-12-15): on every player's Mental Game Plan Card
+const team_culture: Row[] = [
+  { team_id: T.us, headline: "Compete. Connect. Elevate.", statement: "We show up for each other.", motto: "Every pitch", reset_words: ["Flush it", "Breathe", "Attack"] },
+];
 const team_standards: Row[] = [{ team_id: T.us, title: "Be early", detail: null, position: 0 }];
 // Maya has G3 Advanced and the Full Leadership Program, and Lila is in Leadership Light,
 // so both programs' pages render too.
@@ -293,6 +296,7 @@ const player_mental_lessons: Row[] = [
   { player_id: P[0], lesson: "between-pitches", answer: null, completed_at: "2026-11-02T18:00:00Z", updated_at: "2026-11-02T18:00:00Z" },
   { player_id: P[0], lesson: "nerves", answer: "Shaky legs and I rush. I tell myself: I'm ready, this is my body getting going.", completed_at: "2026-11-05T18:00:00Z", updated_at: "2026-11-05T18:00:00Z" },
   { player_id: P[0], lesson: "after-the-error", answer: null, completed_at: "2026-11-08T18:00:00Z", updated_at: "2026-11-08T18:00:00Z" },
+  { player_id: P[0], lesson: "confidence-sources", answer: "Backhands. 15 minutes off the wall after school, every day.", completed_at: "2026-12-15T18:00:00Z", updated_at: "2026-12-15T18:00:00Z" },
   { player_id: P[1], lesson: "between-pitches", answer: null, completed_at: "2026-11-03T18:00:00Z", updated_at: "2026-11-03T18:00:00Z" },
 ];
 const mental_game_plans: Row[] = [
@@ -300,7 +304,11 @@ const mental_game_plans: Row[] = [
     id: id("abcd00", 1), player_id: P[0], focus_words: "See it early. Drive.", pre_game_routine: null,
     pre_pitch_routine: "Front foot in, back foot out. Re-strap my gloves, look at Coach for the sign, one long breath, \"see it early,\" back in.",
     reset_routine: "Errors that score a run. Smooth the dirt with my cleat, \"hit it to me,\" call the outs.",
-    confidence_statements: null, pressure_plan: null, notes: null, green_signs: "Loose hands, clear head.", yellow_signs: "Gripping tight, rushing.",
+    confidence_statements: "I've taken a thousand ground balls this fall. I'm ready for this one.", pressure_plan: null, notes: null,
+    // Lesson 9's T-chart (2026-12-15)
+    poison_words: "I always do this. I can't hit her. Don't mess up.",
+    superpower_words: "You've got this. Next pitch. You've hit better pitchers than her.",
+    green_signs: "Loose hands, clear head.", yellow_signs: "Gripping tight, rushing.",
     red_signs: null, yellow_release: "Long breath out, \"see it early.\"", red_release: null, zone_low: 6, zone_high: 8,
     updated_by: null, created_at: "2026-11-02T18:00:00Z", updated_at: "2026-11-08T18:00:00Z",
   },
@@ -520,6 +528,20 @@ export function sampleRpc(name: string, args: Row = {}): unknown {
     case "team_leaderboard": return leaderboard();
     case "team_squads": return [];
     case "unread_notifications": return 2;
+    // Five wins after practice (2026-12-15): Maya's latest practices, the newest ended an hour ago and isn't logged
+    case "five_wins": {
+      const hoursAgo = (h: number) => new Date(Date.now() - h * 60 * 60 * 1000).toISOString();
+      const row = (n: number, h: number, wins: string[] | null) => ({
+        event_id: id("bebe10", n), team_id: T.us, practice_on: hoursAgo(h).slice(0, 10), ends_at: hoursAgo(h),
+        wins, logged_at: wins ? hoursAgo(h - 1) : null,
+      });
+      return [
+        row(1, 1, null),
+        row(2, 49, ["Hit the cutoff every time", "Loud in the dugout", "Ran out every ball", "Took my reset after the error", "Stayed through the outside pitch"]),
+        row(3, 97, ["Clean backhands", "Called the outs", "Good first step on steals", "Barreled two in BP", "Picked up a teammate"]),
+        row(4, 145, null),
+      ];
+    }
     // what happened to each message, for the admins' message center (user, 2026-11-23)
     case "admin_message_trail":
       return ((args.p_message_ids as string[] | undefined) ?? []).flatMap((mid) => {

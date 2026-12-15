@@ -40,6 +40,25 @@ export function sortGoals<T extends Pick<TeamGoal, "position" | "created_at">>(g
 }
 
 export const MOTTO_MAX = 80;
+
+/**
+ * Team Reset Words (user, 2026-12-15): three words the team uses to reset when something isn't going its way, set on
+ * Dugout → Culture (team_culture.reset_words) and printed on every player's Mental Game Plan Card.
+ */
+export const RESET_WORDS = 3;
+export const RESET_WORD_MAX = 24;
+
+/** The words a coach typed, trimmed, blanks dropped; or which one is too long (its 0-based place). */
+export function cleanResetWords(raw: (string | null | undefined)[]): { words: string[] } | { tooLong: number } {
+  const words: string[] = [];
+  for (const [i, w] of raw.slice(0, RESET_WORDS).entries()) {
+    const word = (w ?? "").trim().replace(/\s+/g, " ");
+    if (!word) continue;
+    if (word.length > RESET_WORD_MAX) return { tooLong: i };
+    words.push(word);
+  }
+  return { words };
+}
 export const SPOTLIGHT = { headline: 80, body: 1200 } as const;
 
 /**

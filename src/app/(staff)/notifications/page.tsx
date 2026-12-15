@@ -11,7 +11,13 @@ export const metadata: Metadata = { title: "Notifications · GGG.Cafe" };
 
 type Note = { id: string; kind: string; title: string; body: string | null; href: string | null; created_at: string; read_at: string | null };
 
-const KIND_LABEL: Record<string, string> = { "player-of-the-week": "Player of the Week", "video-call": "Video call", "parent-joined": "New parent", message: "Message" };
+const KIND_LABEL: Record<string, string> = {
+  "player-of-the-week": "Player of the Week",
+  "video-call": "Video call",
+  "parent-joined": "New parent",
+  message: "Message",
+  "five-wins": "After practice",
+};
 
 export default async function NotificationsPage() {
   // everyone signed in: coaches (Player of the Week, mentors' video calls), and players, parents and
@@ -25,6 +31,8 @@ export default async function NotificationsPage() {
     .from("notifications")
     .select("id, kind, title, body, href, created_at, read_at")
     .eq("user_id", user.id)
+    // some go away on their own: the five-wins alert shows for three hours after practice (user, 2026-12-15)
+    .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
     .order("created_at", { ascending: false })
     .limit(50);
   const notes = (data ?? []) as Note[];

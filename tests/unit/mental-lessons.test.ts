@@ -6,15 +6,15 @@ import { GUIDED_SESSIONS, SCAN_SKILLS } from "../../src/lib/mental.ts";
 import { CHAPTERS } from "../../src/lib/advanced-book.ts";
 import { MENTAL_FIELDS } from "../../src/app/(staff)/players/[playerId]/shared.ts";
 import {
-  LESSON_ANSWER_MAX, MENTAL_LESSONS, lessonBySlug, lessonNeighbors, lessonNumber, lessonsDone, nextLesson, twoDigits,
+  LESSON_ANSWER_MAX, MENTAL_LESSONS, T_CHART_MAX, lessonBySlug, lessonNeighbors, lessonNumber, lessonsDone, nextLesson, twoDigits,
 } from "../../src/lib/mental-lessons.ts";
 import { COACH_MODULES, COACH_NOTES_MAX, moduleBySlug, moduleNeighbors, moduleNumber, modulesDone } from "../../src/lib/coach-training.ts";
 
 // the database's check on player_mental_lessons.lesson and coach_mental_lessons.lesson
 const SLUG = /^[a-z0-9-]{1,40}$/;
 
-test("player lessons: eight, unique slugs the database accepts, every part filled in", () => {
-  assert.equal(MENTAL_LESSONS.length, 8);
+test("player lessons: nine, unique slugs the database accepts, every part filled in", () => {
+  assert.equal(MENTAL_LESSONS.length, 9);
   assert.equal(new Set(MENTAL_LESSONS.map((l) => l.slug)).size, MENTAL_LESSONS.length);
   for (const l of MENTAL_LESSONS) {
     assert.match(l.slug, SLUG, l.slug);
@@ -24,6 +24,9 @@ test("player lessons: eight, unique slugs the database accepts, every part fille
     assert.ok(l.minutes >= 3 && l.minutes <= 10, `${l.slug}: minutes`);
     assert.ok(l.tools.length >= 1, `${l.slug}: tools`);
     if (l.situations) assert.ok(l.situations.heading && l.situations.items.length >= 2, `${l.slug}: situations`);
+    if (l.keyLine) assert.ok(l.keyLine.label && l.keyLine.text, `${l.slug}: key line`);
+    if (l.compare) assert.ok(l.compare.heading && l.compare.question && l.compare.left.items.length && l.compare.right.items.length, `${l.slug}: compare`);
+    if (l.tChart) for (const side of [l.tChart.left, l.tChart.right]) assert.ok(side.label && side.prompt && side.note, `${l.slug}: T-chart`);
   }
   assert.equal(LESSON_ANSWER_MAX, 1500);
 });
@@ -153,4 +156,30 @@ test("archived: no green / yellow / red signals in the lessons, the coach course
   for (const [name, words] of [["lessons", lessons], ["coach course", coach], ["Mental Toughness", toughness]]) {
     assert.doesNotMatch(words, /\b(green|yellow)\b|\bred\b|\bsignals\b/i, name);
   }
+});
+
+// The user's changes of 2026-12-15: Lesson 3's equation, Lesson 5's new title, Lesson 9 with its T-chart
+test("lessons 3, 5 and 9 (2026-12-15)", () => {
+  const nerves = lessonBySlug("nerves")!;
+  assert.equal(lessonNumber("nerves"), 3);
+  assert.equal(nerves.keyLine?.text, "Nervousness = Excitement + Worry");
+  assert.ok(nerves.idea.some((p) => p.includes("This is what it feels like to be excited.")));
+  assert.equal(lessonNumber("slumps"), 5);
+  assert.equal(lessonBySlug("slumps")?.title, "Time Traveling Not Allowed");
+  assert.match(lessonBySlug("slumps")!.idea[0], /move on from the past/);
+  const confidence = lessonBySlug("confidence-sources")!;
+  assert.equal(lessonNumber("confidence-sources"), 9);
+  assert.deepEqual(confidence.compare?.left.items, ["Validation from others", "Comparison to others", "Recent success"]);
+  assert.deepEqual(confidence.compare?.right.items, ["Practice & preparation", "Mindset & self-talk", "Courage"]);
+  assert.equal(confidence.tChart?.left.label, "Poison");
+  assert.equal(confidence.tChart?.right.label, "Superpower");
+  assert.ok(confidence.steps.some((s) => s.text.includes("15 to 18 minutes a day")));
+});
+
+test("the T-chart: one lesson has it, and both sides are Mental Game Plan fields", () => {
+  assert.deepEqual(MENTAL_LESSONS.filter((l) => l.tChart).map((l) => l.slug), ["confidence-sources"]);
+  const fields = new Set<string>(MENTAL_FIELDS.map((f) => f.name));
+  assert.ok(fields.has("poison_words") && fields.has("superpower_words"));
+  // the database's limit on each side (migration 20261215153923)
+  assert.equal(T_CHART_MAX, 500);
 });

@@ -5,7 +5,7 @@ import { headCoachCheck } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { friendlyDbError, oneOf, text, type FormState, invalid } from "@/lib/form";
 import { isUuid, playerName } from "@/lib/softball";
-import { GOAL_PHASES, MOTTO_MAX, SPOTLIGHT } from "@/lib/culture";
+import { GOAL_PHASES, MOTTO_MAX, RESET_WORD_MAX, RESET_WORDS, SPOTLIGHT, cleanResetWords } from "@/lib/culture";
 import { STALE, failed, must, runAction } from "@/lib/actions";
 import { currentStandardsVersion } from "./standards-version";
 
@@ -73,6 +73,26 @@ export async function saveMotto(_prev: FormState, fd: FormData): Promise<FormSta
   if (error) return { error: friendlyDbError(error) };
   refresh();
   return { error: null, saved: true };
+}
+
+/** Team Reset Words (user, 2026-12-15): up to three; they print on every player's Mental Game Plan Card. */
+export async function saveResetWords(_prev: FormState, fd: FormData): Promise<FormState> {
+  return runAction(async () => {
+    const denied = await headCoachCheck();
+    if (denied) return failed(denied);
+    const teamId = text(fd, "team_id");
+    if (!isUuid(teamId)) return failed(STALE);
+    const names = Array.from({ length: RESET_WORDS }, (_, i) => `word_${i + 1}`);
+    const cleaned = cleanResetWords(names.map((n) => text(fd, n)));
+    if ("tooLong" in cleaned) return invalid(names[cleaned.tooLong], `Keep each word under ${RESET_WORD_MAX} characters.`);
+    const supabase = await createClient();
+    must(
+      await supabase
+        .from("team_culture")
+        .upsert({ team_id: teamId, reset_words: cleaned.words, updated_at: new Date().toISOString() }, { onConflict: "team_id" }),
+    );
+    refresh();
+  });
 }
 
 function amount(fd: FormData, name: string): number | null | "invalid" {
