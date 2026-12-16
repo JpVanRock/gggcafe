@@ -1,7 +1,7 @@
 // The Best Version of You (user, 2026-11-10): the top of every player's Goals page. Four
 // questions (the user's wording, 2026-12-15): what she loves about softball, what it will take
-// to be her best, what she'll sacrifice for it, and what being a good teammate means. The notes
-// under them are unchanged. Then the 15 Minutes a Day Personal Challenge: what she'll do for
+// to be her best, what she'll sacrifice for it, and what being a good teammate means. The first
+// note asks why she's willing to work hard and compete; the other notes are the originals. Then the 15 Minutes a Day Personal Challenge: what she'll do for
 // fifteen minutes on her off days. Keys stay the same, so her earlier answers stay with them.
 // Her answers live in public.player_best_version. No imports, so it runs in unit tests and
 // client code.
@@ -15,7 +15,7 @@ export const BEST_VERSION_PROMPTS: BestVersionPrompt[] = [
   {
     key: "want",
     question: "What do you love about playing softball?",
-    note: "Build your own roadmap: where you are now, where you want to go, and the steps in between.",
+    note: "Why are you willing to work hard and compete?",
   },
   {
     key: "cost",
