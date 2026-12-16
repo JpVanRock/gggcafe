@@ -63,7 +63,12 @@ test("each season shows its latest value; the best is by direction", () => {
 
 test("The Best Version of You: four questions and the 15-minute challenge", () => {
   assert.equal(BEST_VERSION_PROMPTS.length, 4);
-  assert.equal(BEST_VERSION_PROMPTS[3].question, "Would I want to be my teammate?");
+  assert.deepEqual(BEST_VERSION_PROMPTS.map((p) => p.question), [
+    "What do you love about playing softball?",
+    "What do you believe it will take to be the best athlete version of yourself?",
+    "What sacrifices are you willing to make to accomplish your goal?",
+    "What do you think it means to be a good teammate?",
+  ]);
   assert.match(CHALLENGE.question, /fifteen minutes on my off days/);
   assert.equal(new Set(BEST_VERSION_KEYS).size, BEST_VERSION_KEYS.length);
   assert.deepEqual(cleanBestVersion({ want: "  Start at short  ", cost: "", nope: "x", fifteen: "Tee work".padEnd(1200, "!") }), {

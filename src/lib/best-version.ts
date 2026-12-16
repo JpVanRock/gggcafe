@@ -1,7 +1,8 @@
-// The Best Version of You (user, 2026-11-10): the top of every player's Goals page. The
-// user's framework, in our words: what she wants (her roadmap), what it costs (her time),
-// whether she'll pay the price, and whether she'd want to be her own teammate. Then the
-// 15 Minutes a Day Personal Challenge: what she'll do for fifteen minutes on her off days.
+// The Best Version of You (user, 2026-11-10): the top of every player's Goals page. Four
+// questions (the user's wording, 2026-12-15): what she loves about softball, what it will take
+// to be her best, what she'll sacrifice for it, and what being a good teammate means. The notes
+// under them are unchanged. Then the 15 Minutes a Day Personal Challenge: what she'll do for
+// fifteen minutes on her off days. Keys stay the same, so her earlier answers stay with them.
 // Her answers live in public.player_best_version. No imports, so it runs in unit tests and
 // client code.
 
@@ -13,22 +14,22 @@ export type BestVersionPrompt = { key: string; question: string; note: string };
 export const BEST_VERSION_PROMPTS: BestVersionPrompt[] = [
   {
     key: "want",
-    question: "What do you want as a player?",
+    question: "What do you love about playing softball?",
     note: "Build your own roadmap: where you are now, where you want to go, and the steps in between.",
   },
   {
     key: "cost",
-    question: "What is it going to cost you?",
+    question: "What do you believe it will take to be the best athlete version of yourself?",
     note: "Your most valuable resource is your time. There's no do-over for preparation or for practice.",
   },
   {
     key: "price",
-    question: "Are you willing to pay the price of admission?",
+    question: "What sacrifices are you willing to make to accomplish your goal?",
     note: "If you don't sacrifice now for what you want later, what you want later becomes the sacrifice.",
   },
   {
     key: "teammate",
-    question: "Would I want to be my teammate?",
+    question: "What do you think it means to be a good teammate?",
     note: "Be honest. Then be the teammate you'd want next to you.",
   },
 ];
