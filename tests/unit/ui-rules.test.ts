@@ -132,3 +132,11 @@ test("status chips and counts use Badge, badgeClass or CountBadge", () => {
 test("class helpers that are functions are called, not pasted into a class string", () => {
   assert.deepEqual(find(/\$\{(?:cardClass|buttonStyles)\}/), [], "call it: ${cardClass()} / buttonStyles(\"secondary\")");
 });
+
+// One look for the way back up a level (user, 2026-12-15: "increase the size of all the back navigations… make them
+// stick out more on every page"): BackLink, not a hand-made "← Label" link. Pagers (← {prev.title}, ← Newest), the
+// bare arrows of week and month pickers, and the "← Back" step button inside a runner stay as they are.
+test("back links use BackLink", () => {
+  const hand = find(/^\s*(?:<span aria-hidden="true">)?←(?:\s*<\/span>)?\s+(?!Back$|\{prev\b|Newest\b)[^\s<].*/, (p) => !p.endsWith(".tsx"));
+  assert.deepEqual(hand, [], "use <BackLink href=…>Label</BackLink> from components/ui");
+});

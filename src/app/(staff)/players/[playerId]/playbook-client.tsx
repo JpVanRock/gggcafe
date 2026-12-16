@@ -1,10 +1,9 @@
 "use client";
 
 // Team Playbook: the call sheet as flashcards, and the team quiz runner.
-import Link from "next/link";
 import { useState, useTransition } from "react";
 import { ProgressBar } from "@/components/progress-bar";
-import { buttonClass, secondaryButtonClass, groupLabelClass } from "@/components/ui";
+import { BackLink, buttonClass, groupLabelClass, secondaryButtonClass } from "@/components/ui";
 import { quizScore, shuffled } from "@/lib/playbook";
 import { answerTeamQuiz } from "./playbook-actions";
 import type { CallCard, QuizQuestion } from "./playbook-data";
@@ -151,9 +150,9 @@ export function TeamQuizRunner({ playerId, quizId, questions, canAct }: { player
             Fix the {toFix.length} you missed
           </button>
         )}
-        <Link href={`/players/${playerId}/iq/playbook`} className="text-center text-sm text-link hover:underline">
-          ← Team Playbook
-        </Link>
+        <BackLink href={`/players/${playerId}/iq/playbook`}>
+          Team Playbook
+        </BackLink>
       </div>
     );
   }

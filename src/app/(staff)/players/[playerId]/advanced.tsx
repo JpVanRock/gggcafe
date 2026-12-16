@@ -1,9 +1,8 @@
 // G3 Advanced on the server: the menu board summary, the locked view admins see,
 // and links. Reads the book from src/lib/advanced-book.ts (server only).
-import Link from "next/link";
 import { BOOK_THEME, bookProgress, chapterLabel, visibleChapters } from "@/lib/advanced-book";
 import { ProgressBar } from "@/components/progress-bar";
-import { EmptyState } from "@/components/ui";
+import { BackLink, EmptyState } from "@/components/ui";
 import type { AdvancedBook } from "./advanced-data";
 import { AdvancedAccessToggle } from "./advanced-client";
 import { MenuItem } from "./menu";
@@ -66,9 +65,9 @@ export function AdvancedNotFoundForCoach({ playerId, name }: { playerId: string;
     <div className="flex flex-col gap-4">
       <EmptyState>G3 Advanced isn&apos;t unlocked for {name} yet.</EmptyState>
       <AdvancedLocked playerId={playerId} name={name} />
-      <Link href={`/players/${playerId}`} className="text-sm text-link hover:underline">
-        ← Back to {name}&apos;s menu
-      </Link>
+      <BackLink href={`/players/${playerId}`}>
+        Back to {name}&apos;s menu
+      </BackLink>
     </div>
   );
 }

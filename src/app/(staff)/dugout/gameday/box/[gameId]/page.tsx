@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireDugoutPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { EmptyState } from "@/components/ui";
+import { BackLink, EmptyState } from "@/components/ui";
 import { formatLongDate } from "@/lib/dates";
 import { isUuid } from "@/lib/softball";
 import { loadGamedayRoster } from "@/lib/gameday-data";
@@ -86,9 +85,9 @@ export default async function BoxScorePage({ params, searchParams }: PageProps<"
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={`/dugout/gameday/box?team=${team.id}`} className="text-sm text-muted hover:text-ink">
-        ← Box scores · {team.name}
-      </Link>
+      <BackLink href={`/dugout/gameday/box?team=${team.id}`}>
+        Box scores · {team.name}
+      </BackLink>
       <header>
         <p className="font-sans text-xs tracking-[0.25em] text-pink-soft uppercase">{team.name} · Box score</p>
         <h2 className="mt-1 text-3xl leading-tight font-bold tracking-tight text-highlight uppercase">

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isHeadCoach, requirePlayerPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { buttonClass, secondaryButtonClass, groupLabelClass } from "@/components/ui";
+import { BackLink, buttonClass, groupLabelClass, secondaryButtonClass } from "@/components/ui";
 import { CHAPTERS, MY_HABITS_MAX, MY_HABIT_LENGTH, NOTES_MAX, chapterLabel, courseLessons, visibleChapters } from "@/lib/advanced-book";
 import { loadAdvanced } from "../../../advanced-data";
 import { AdvancedNotFoundForCoach, LEVEL_LABEL, advancedHref } from "../../../advanced";
@@ -50,9 +50,9 @@ export default async function AdvancedChapterPage({ params }: PageProps<"/player
   return (
     <SectionShell title={chapter.title} subtitle={`${chapterLabel(chapter, chapters)}${chapter.kicker ? ` · ${chapter.kicker}` : ""} · ${book.title} · ${LEVEL_LABEL}`}>
       <div className="flex flex-col gap-10">
-        <Link href={advancedHref(player.id)} className="-mt-2 self-start text-sm text-link hover:underline">
-          ← Contents
-        </Link>
+        <BackLink href={advancedHref(player.id)} className="-mt-2">
+          Contents
+        </BackLink>
 
         {chapter.question && <p className="text-2xl leading-snug font-semibold text-ink sm:text-3xl">{chapter.question}</p>}
 

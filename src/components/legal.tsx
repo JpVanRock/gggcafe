@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/brand";
 import { CornerThemeToggle } from "@/components/theme-toggle";
 import { EFFECTIVE_DATE, type LegalBlock, type LegalSection } from "@/lib/legal";
+import { BackLink } from "@/components/ui";
 
 const linkClass = "text-link underline underline-offset-2 hover:text-ink";
 
@@ -17,9 +18,9 @@ export function LegalPageShell({ children }: { children: ReactNode }) {
         <Link href="/" aria-label="GGG.Cafe home">
           <Logo size={56} className="h-14 w-14" />
         </Link>
-        <Link href="/dashboard" className="text-sm text-muted hover:text-ink">
-          ← Back to GGG.Cafe
-        </Link>
+        <BackLink href="/dashboard">
+          Back to GGG.Cafe
+        </BackLink>
       </div>
       {children}
     </main>

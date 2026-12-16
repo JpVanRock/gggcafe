@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Disclosure, buttonClass, eyebrowClass, groupLabelClass } from "@/components/ui";
+import { BackLink, eyebrowClass, buttonClass, Disclosure, groupLabelClass } from "@/components/ui";
 import { ProgressBar } from "@/components/progress-bar";
 import { SpeedStripes } from "@/components/athletic";
 import { LeaderBadge } from "@/components/leader-badge";
@@ -91,9 +91,9 @@ export default async function LeadershipPage({ params }: PageProps<"/players/[pl
   return (
     <SectionShell title={title} subtitle={`G3 Advanced · ${name}'s leadership`}>
       <div className="flex flex-col gap-8">
-        <Link href={advancedHref(player.id)} className="-mt-2 self-start text-sm text-link hover:underline">
-          ← {book.title}
-        </Link>
+        <BackLink href={advancedHref(player.id)} className="-mt-2">
+          {book.title}
+        </BackLink>
 
         {certificate && (
           <Link

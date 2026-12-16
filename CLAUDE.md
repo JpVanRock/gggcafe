@@ -70,7 +70,8 @@ tests/unit/              node --test unit tests (npm run test:unit)
 
 ## Shared building blocks (use these, don't copy them)
 - UI components and the type scale: `docs/features/ui-components.md`. `Field`, `buttonStyles`/`SubmitButton`,
-  `Badge`/`badgeClass`, `CountBadge`, `Eyebrow`, `Card`, `EmptyState`, `Loading`, `TableScroll` (`components/ui.tsx`);
+  `Badge`/`badgeClass`, `CountBadge`, `Eyebrow`, `Card`, `EmptyState`, `Loading`, `TableScroll`, `BackLink` (every
+  "back to" link, user 2026-12-15) (`components/ui.tsx`);
   `ConfirmSubmit`/`confirmAction` instead of `window.confirm`. Nothing under 12px (`text-2xs`); pink text is
   `text-link`. `tests/unit/ui-rules.test.ts` enforces these.
 - Form fields: `inputClass` is full width. An input that sets its own width uses `fieldClass` + `w-*` (never

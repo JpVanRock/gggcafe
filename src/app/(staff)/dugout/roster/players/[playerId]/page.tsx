@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isUuid, playerName, type Player } from "@/lib/softball";
 import { seasonOrCurrent } from "@/lib/roster";
 import { signedPhotoUrls } from "@/lib/player-photos";
-import { Card } from "@/components/ui";
+import { BackLink, Card } from "@/components/ui";
 import { loadDugoutTeam } from "../../../data";
 import { NoOwnTeam } from "../../../team-picker";
 import { PlayerForm } from "../../../../players/player-form";
@@ -42,9 +42,9 @@ export default async function EditRosterPlayerPage({ params, searchParams }: Pag
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <Link href={back} className="text-sm text-link hover:underline">
-          ← Roster
-        </Link>
+        <BackLink href={back}>
+          Roster
+        </BackLink>
         <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-highlight uppercase">{playerName(player)}</h2>
         <p className="mt-1 text-sm text-muted">
           Edit her name and profile. Changes show everywhere she appears.{" "}

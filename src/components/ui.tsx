@@ -210,6 +210,28 @@ export function CountBadge({ count, label, tone = "pink" }: { count: number; lab
 
 // ---- Page structure ---------------------------------------------------------------------------
 
+/**
+ * The way back up a level, one look on every page (user, 2026-12-15: "increase the size of all the back
+ * navigations… make them stick out more on every page"): a pill with a pink arrow disc, 44px tall. Write the
+ * label only (no "←"). Pagers (the previous lesson, last week) and the Back button inside a runner's steps are
+ * not back links. `className` is for placement only (margins, `lg:hidden`, `mx-auto`).
+ */
+export function BackLink({ href, children, className = "" }: { href: string; children: ReactNode; className?: string }) {
+  return (
+    <Link
+      href={href}
+      className={`group inline-flex min-h-11 w-fit max-w-full items-center gap-2.5 rounded-full border border-navy-600 bg-navy-900 py-1.5 pr-5 pl-1.5 text-left text-base font-semibold text-ink transition hover:border-pink hover:bg-navy-800 active:translate-y-px ${className}`}
+    >
+      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-pink text-on-accent">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="size-4 transition-transform motion-safe:group-hover:-translate-x-0.5">
+          <path d="M16 10H4M9 4.5 3.5 10 9 15.5" />
+        </svg>
+      </span>
+      <span className="min-w-0">{children}</span>
+    </Link>
+  );
+}
+
 export function PageHeader({
   title,
   description,
@@ -226,9 +248,9 @@ export function PageHeader({
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
         {back && (
-          <Link href={back.href} className="text-sm text-muted hover:text-ink">
-            ← {back.label}
-          </Link>
+          <BackLink href={back.href} className="mb-3">
+            {back.label}
+          </BackLink>
         )}
         <h1 className="text-2xl font-semibold uppercase tracking-[0.08em] text-highlight">{title}</h1>
         <span aria-hidden className="mt-2 block h-0.5 w-12 rounded-full bg-pink" />

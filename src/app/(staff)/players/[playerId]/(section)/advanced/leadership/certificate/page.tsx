@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { LeadershipCertificate } from "@/components/leadership-certificate";
@@ -11,6 +10,7 @@ import { certificateFor, programTitle } from "@/lib/leadership-guide";
 import { PrintCertificateButton } from "../../../../leadership-client";
 import { leadershipContext, leadershipHref } from "../../../../leadership";
 import { SectionShell } from "../../../section-shell";
+import { BackLink } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Certificate of Leadership · GGG.Cafe" };
 
@@ -40,9 +40,9 @@ export default async function CertificatePage({ params }: PageProps<"/players/[p
     <SectionShell title={text.title} subtitle={`${name} · ${programTitle(certificate.program)}`}>
       <div className="flex flex-col gap-6">
         {lead.open && (
-          <Link href={leadershipHref(player.id)} className="-mt-2 self-start text-sm text-link hover:underline">
-            ← {lead.program === "light" ? "Leadership Light" : "Leadership Guide"}
-          </Link>
+          <BackLink href={leadershipHref(player.id)} className="-mt-2">
+            {lead.program === "light" ? "Leadership Light" : "Leadership Guide"}
+          </BackLink>
         )}
         <div className="flex flex-wrap items-center gap-4">
           <PrintCertificateButton />

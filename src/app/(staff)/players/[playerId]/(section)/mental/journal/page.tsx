@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requirePlayerPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { Disclosure, secondaryButtonClass, eyebrowClass, badgeClass } from "@/components/ui";
+import { BackLink, badgeClass, eyebrowClass, Disclosure, secondaryButtonClass } from "@/components/ui";
 import { addDays, formatDay, formatWeekRange, isISODate, todayISO, weekDates, weekStart } from "@/lib/dates";
 import { JOURNAL_PROMPTS } from "@/lib/mental";
 import { loadJournalWeek } from "../../../mental-data";
@@ -34,9 +34,9 @@ export default async function JournalPage({ params, searchParams }: PageProps<"/
     <SectionShell title="Practice journal" subtitle={`Mental GP · ${formatWeekRange(monday)}`}>
       <div className="flex flex-col gap-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href={`/players/${player.id}/mental`} className="text-sm text-link hover:underline">
-            ← Mental GP
-          </Link>
+          <BackLink href={`/players/${player.id}/mental`}>
+            Mental GP
+          </BackLink>
           <nav aria-label="Choose week" className="flex items-center gap-2 font-sans text-sm">
             <Link href={href(addDays(monday, -7))} className={secondaryButtonClass} aria-label="Previous week">
               ←

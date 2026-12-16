@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { requirePlayerPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { Disclosure, EmptyState, groupLabelClass } from "@/components/ui";
+import { BackLink, Disclosure, groupLabelClass, EmptyState } from "@/components/ui";
 import { addDays, formatDay, todayISO } from "@/lib/dates";
 import { GamePlanForm } from "../../../bullpen-client";
 import { loadGamePlans } from "../../../pitching-data";
@@ -70,9 +69,9 @@ export default async function GamePlanPage({ params }: PageProps<"/players/[play
   return (
     <SectionShell title="Game plans" subtitle={`${firstName(player)} in the circle`}>
       <div className="flex flex-col gap-8">
-        <Link href={`/players/${player.id}/training`} className="-mt-2 self-start text-sm text-link hover:underline">
-          ← Performance Training
-        </Link>
+        <BackLink href={`/players/${player.id}/training`} className="-mt-2">
+          Performance Training
+        </BackLink>
         <section className="flex flex-col gap-3">
           <h2 className={heading}>Coming up</h2>
           {upcoming.length ? <ul className="grid gap-3 md:grid-cols-2">{upcoming.map((g) => card(g, false))}</ul> : <EmptyState>No games in the next two weeks.</EmptyState>}

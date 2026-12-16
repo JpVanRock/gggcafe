@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requirePlayerPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { EmptyState, sectionLabelClass, cardClass } from "@/components/ui";
+import { BackLink, cardClass, EmptyState, sectionLabelClass } from "@/components/ui";
 import { loadPlayer } from "../../../section-data";
 import { loadTeamPlaybook } from "../../../playbook-data";
 import { Flashcards } from "../../../playbook-client";
@@ -19,9 +19,9 @@ export default async function TeamPlaybookPage({ params }: PageProps<"/players/[
   return (
     <SectionShell title="Team Playbook" subtitle="Our calls · flashcards · team quizzes">
       <div className="flex flex-col gap-8">
-        <Link href={`/players/${player.id}/iq`} className="text-sm text-link hover:underline">
-          ← Softball IQ
-        </Link>
+        <BackLink href={`/players/${player.id}/iq`}>
+          Softball IQ
+        </BackLink>
         <section>
           <h2 className={`${sectionLabelClass} mb-3`}>Call sheet · {cards.length} call{cards.length === 1 ? "" : "s"}</h2>
           {cards.length ? <Flashcards cards={cards} /> : <EmptyState>Your coaches haven&apos;t put any calls on the sheet yet.</EmptyState>}

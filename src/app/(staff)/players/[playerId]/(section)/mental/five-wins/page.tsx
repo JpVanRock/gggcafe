@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { requirePlayerPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatLongDate } from "@/lib/dates";
 import { ALERT_HOURS, LOG_WINDOW_HOURS, fiveWinsScore, openPractices } from "@/lib/five-wins";
-import { EmptyState, cardClass, eyebrowClass } from "@/components/ui";
+import { BackLink, eyebrowClass, cardClass, EmptyState } from "@/components/ui";
 import { FiveWinsForm } from "../../../mental-game-client";
 import { FiveWinsScore } from "../../../mental-game";
 import { loadPlayer } from "../../../section-data";
@@ -31,9 +30,9 @@ export default async function FiveWinsPage({ params, searchParams }: PageProps<"
   return (
     <SectionShell title="Five Wins" subtitle="Mental GP · After practice">
       <div className="flex flex-col gap-8">
-        <Link href={`${base}#wins`} className="self-start text-sm text-link hover:underline">
-          ← Mental GP
-        </Link>
+        <BackLink href={`${base}#wins`}>
+          Mental GP
+        </BackLink>
 
         <p className="max-w-3xl text-lg font-semibold">
           After every practice, list five things you did well. Confidence is built on evidence, and this is yours.

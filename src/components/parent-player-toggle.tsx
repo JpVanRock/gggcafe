@@ -8,7 +8,7 @@ import Link from "next/link";
 import { cache } from "react";
 import { getMyChildIds, getPlayerFeaturesOff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { buttonStyles } from "@/components/ui";
+import { BackLink, buttonStyles } from "@/components/ui";
 
 export type PlayerView = { playerId: string; first: string };
 
@@ -35,9 +35,9 @@ export async function ParentPlayerToggle({ current }: { current: "parent" | stri
   return (
     <nav aria-label="Parent or player view" className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {current !== "parent" && (
-        <Link href="/family" className="text-sm font-semibold text-link hover:underline">
-          <span aria-hidden="true">←</span> Family menu
-        </Link>
+        <BackLink href="/family">
+          Family menu
+        </BackLink>
       )}
       {others.map((v) =>
         current === "parent" ? (

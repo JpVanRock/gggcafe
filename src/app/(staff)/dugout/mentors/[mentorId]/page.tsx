@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireHeadCoachPage } from "@/lib/auth";
 import { formatDay } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { loadRoster } from "@/lib/roster";
 import { isUuid } from "@/lib/softball";
-import { Badge, groupLabelClass } from "@/components/ui";
+import { BackLink, Badge, groupLabelClass } from "@/components/ui";
 import { FocusBoard, NoteForm, NotesThread, RemoveNote, type FocusItem, type MentorNote } from "@/components/mentor-work";
 import { loadDugoutTeam } from "../../data";
 import { NoOwnTeam } from "../../team-picker";
@@ -101,9 +100,9 @@ export default async function MentorNotesPage({ params, searchParams }: PageProp
 
   return (
     <div className="flex flex-col gap-8">
-      <Link href={`/dugout/mentors?team=${team.id}`} className="self-start text-sm text-muted hover:text-ink">
-        ← Mentors
-      </Link>
+      <BackLink href={`/dugout/mentors?team=${team.id}`}>
+        Mentors
+      </BackLink>
       <header>
         <p className="font-sans text-xs tracking-[0.25em] text-pink-soft uppercase">{team.name}</p>
         <h2 className="mt-1 text-4xl leading-none font-bold tracking-tight text-highlight uppercase">{mentor.display_name}</h2>

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser, getMyPlayerIds } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { APP_TIME_ZONE } from "@/lib/dates";
 import { isUuid, playerName } from "@/lib/softball";
 import { CALL_STATE_LABEL, OPENS_EARLY_MINUTES, callState, formatCallClock, formatCallDay, formatCallTime } from "@/lib/video-calls";
-import { Badge, Eyebrow } from "@/components/ui";
+import { BackLink, Badge, Eyebrow } from "@/components/ui";
 import { CallRoom } from "./call-room";
 import { CallChat } from "./chat";
 
@@ -59,9 +58,9 @@ export default async function CallPage({ params }: PageProps<"/calls/[callId]">)
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={back.href} className="self-start text-sm text-muted hover:text-ink">
-        ← {back.label}
-      </Link>
+      <BackLink href={back.href}>
+        {back.label}
+      </BackLink>
       <header className="flex flex-col gap-2">
         <Eyebrow>Video call · {formatCallTime(call.starts_at, APP_TIME_ZONE)} · {call.minutes} min</Eyebrow>
         <h1 className="text-3xl leading-tight font-bold tracking-tight text-highlight uppercase sm:text-4xl">{call.topic}</h1>

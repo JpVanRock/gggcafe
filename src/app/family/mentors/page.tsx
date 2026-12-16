@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { getCurrentUser, getPlayerFeaturesOff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { MESSAGE_COLUMNS, signedMessagePhotoUrls, type MentorMessage } from "@/lib/message-photos";
-import { EmptyState, Loading, eyebrowClass, groupLabelClass } from "@/components/ui";
+import { BackLink, eyebrowClass, groupLabelClass, Loading, EmptyState } from "@/components/ui";
 import { ChatScroll } from "@/components/chat-scroll";
 import { Live } from "@/components/live";
 import { MarkSeen } from "@/components/mark-seen";
@@ -99,9 +99,9 @@ async function FamilyMentors({ searchParams }: Pick<PageProps<"/family/mentors">
 
   return (
     <div className="flex flex-col gap-8">
-      <Link href="/family" className="self-start text-sm text-muted hover:text-ink">
-        <span aria-hidden="true">←</span> Family menu
-      </Link>
+      <BackLink href="/family">
+        Family menu
+      </BackLink>
       <header>
         <p className="font-sans text-xs tracking-[0.25em] text-pink-soft uppercase">Mentors</p>
         <h1 className="mt-1 text-4xl leading-none font-bold tracking-tight text-highlight uppercase">{daughter.player_name}</h1>

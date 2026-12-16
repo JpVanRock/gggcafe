@@ -1,10 +1,9 @@
 // G3 Leadership Guide on the server: access for its pages, links, and the locked
 // view coaches see. Reads src/lib/leadership-guide.ts (server only).
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePlayerPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { EmptyState } from "@/components/ui";
+import { BackLink, EmptyState } from "@/components/ui";
 import { loadAdvanced } from "./advanced-data";
 import { loadLeaderCertificate, loadLeadership } from "./leadership-data";
 import { LeaderToggle } from "./leadership-client";
@@ -48,9 +47,9 @@ export function LeadershipClosed({
           : `${name} isn't being trained as a leader yet.`}
       </EmptyState>
       {canManage && hasAdvanced && !picked && <LeaderToggle playerId={playerId} name={name} program={null} />}
-      <Link href={`/players/${playerId}`} className="text-sm text-link hover:underline">
-        ← Back to {name}&apos;s menu
-      </Link>
+      <BackLink href={`/players/${playerId}`}>
+        Back to {name}&apos;s menu
+      </BackLink>
     </div>
   );
 }

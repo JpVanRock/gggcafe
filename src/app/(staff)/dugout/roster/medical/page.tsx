@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { requireHeadCoachPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { Disclosure } from "@/components/ui";
+import { BackLink, Disclosure } from "@/components/ui";
 import { MedicalForm } from "@/components/family-forms";
 import { medicalOnFile } from "@/lib/family";
 import { loadDugoutTeam } from "../../data";
@@ -32,9 +31,9 @@ export default async function MedicalPage({ searchParams }: PageProps<"/dugout/r
     <div className="flex flex-col gap-6">
       <TeamPicker teams={teams} current={team.id} basePath="/dugout/roster/medical" />
       <div>
-        <Link href={`/dugout/roster?team=${team.id}`} className="text-sm text-link hover:underline">
-          ← Roster
-        </Link>
+        <BackLink href={`/dugout/roster?team=${team.id}`}>
+          Roster
+        </BackLink>
         <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-highlight uppercase">Medical cards</h2>
         <p className="mt-1 text-sm text-muted">
           {onFile} of {roster.length} on file. Only head coaches and each player&apos;s parents can see these. Parents fill them in on their family page.

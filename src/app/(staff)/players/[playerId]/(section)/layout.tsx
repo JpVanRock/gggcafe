@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/softball";
@@ -6,6 +5,7 @@ import { LiveSectionNav, SectionNav } from "./section-nav";
 import { ParentViewBanner } from "@/components/parent-view-banner";
 import { getCurrentUser, getPlayerFeaturesOff } from "@/lib/auth";
 import { SECTION_SWITCH } from "@/lib/switchboard";
+import { BackLink } from "@/components/ui";
 
 /**
  * Every player section (Goals, Pop Report, ...) is its own page: a Back link to
@@ -46,9 +46,9 @@ async function SectionHeader({ params }: { params: LayoutProps<"/players/[player
   return (
     <div className="flex flex-col gap-3">
       <ParentViewBanner playerId={playerId} />
-      <Link href={`/players/${playerId}`} className="inline-flex min-h-10 items-center self-start text-sm text-muted hover:text-ink sm:min-h-0">
-        ← Back to {name}&apos;s menu
-      </Link>
+      <BackLink href={`/players/${playerId}`}>
+        Back to {name}&apos;s menu
+      </BackLink>
       <Suspense fallback={<SectionNav playerId={playerId} advanced={advanced} hidden={hidden} />}>
         <LiveSectionNav playerId={playerId} advanced={advanced} hidden={hidden} />
       </Suspense>

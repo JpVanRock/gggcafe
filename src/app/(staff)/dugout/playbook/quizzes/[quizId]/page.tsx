@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { canEdit, requireStaffPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { Card, EmptyState, buttonClass, secondaryButtonClass, tableClass, tdClass, thClass, TableScroll, buttonStyles } from "@/components/ui";
+import { tableClass, TableScroll, BackLink, buttonClass, buttonStyles, Card, tdClass, thClass, EmptyState, secondaryButtonClass } from "@/components/ui";
 import { ConfirmSubmit } from "@/components/confirm-submit";
 import { isUuid } from "@/lib/softball";
 import { quizScore } from "@/lib/playbook";
@@ -56,9 +55,9 @@ export default async function QuizPage({ params }: PageProps<"/dugout/playbook/q
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={`/dugout/playbook/quizzes?team=${quiz.team_id}`} className="text-sm text-muted hover:text-ink">
-        ← Team quizzes · {quiz.team?.name}
-      </Link>
+      <BackLink href={`/dugout/playbook/quizzes?team=${quiz.team_id}`}>
+        Team quizzes · {quiz.team?.name}
+      </BackLink>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-sans text-xs tracking-[0.25em] text-pink-soft uppercase">Team quiz · {quiz.published_at ? "Published" : "Draft"}</p>

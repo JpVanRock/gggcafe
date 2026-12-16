@@ -22,7 +22,7 @@ import { loadMentalTools } from "@/app/(staff)/players/[playerId]/mental-data";
 import { TrainingForm } from "../../mentor-client";
 import { InboxList } from "@/components/inbox";
 import { inboxWhen, messagePreview, threadSummaries, type Audience } from "@/lib/mentors";
-import { RECENT_LIMIT, groupLabelClass } from "@/components/ui";
+import { BackLink, groupLabelClass, RECENT_LIMIT } from "@/components/ui";
 import { JOURNAL_BUCKET } from "@/lib/journal";
 import { FocusBoard, FocusControls, FocusForm, NoteForm, NotesThread, RemoveNote, type FocusItem, type MentorNote } from "@/components/mentor-work";
 import { addMentorFocus, addMentorNote, removeMentorFocus, removeMentorNote, setMentorFocus } from "../../actions";
@@ -142,9 +142,9 @@ export default async function MentorPlayerPage({ params, searchParams }: PagePro
 
   return (
     <div className="flex flex-col gap-8">
-      <Link href="/mentor" className="self-start text-sm text-muted hover:text-ink">
-        ← My players
-      </Link>
+      <BackLink href="/mentor">
+        My players
+      </BackLink>
       <header className="flex flex-wrap items-center gap-5">
         {player.photo_path && photos.get(player.photo_path) && (
           // eslint-disable-next-line @next/next/no-img-element -- short-lived signed Storage URL

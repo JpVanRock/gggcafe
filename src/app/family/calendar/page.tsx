@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { familyAccount } from "../family-data";
 import { createClient } from "@/lib/supabase/server";
-import { EmptyState, Loading, pillQuietClass } from "@/components/ui";
+import { BackLink, pillQuietClass, Loading, EmptyState } from "@/components/ui";
 import { monthGrid, monthLabel, monthOf, shiftMonth } from "@/lib/dugout";
 import { todayISO } from "@/lib/dates";
 import { CalendarView, type CalEvent, type CalGame } from "@/app/(staff)/dugout/calendar/calendar";
@@ -48,9 +48,9 @@ async function FamilyCalendar({ searchParams }: Pick<PageProps<"/family/calendar
   const closed = new Set((offRows ?? []).map((r) => r.team_id));
   const open = teams.filter((t) => !closed.has(t.id));
   const back = (
-    <Link href="/family" className="text-sm font-semibold text-link hover:underline">
-      <span aria-hidden="true">←</span> Family page
-    </Link>
+    <BackLink href="/family">
+      Family page
+    </BackLink>
   );
   if (open.length === 0) {
     return (

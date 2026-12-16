@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buttonClass, secondaryButtonClass, eyebrowClass, groupLabelClass } from "@/components/ui";
+import { BackLink, eyebrowClass, buttonClass, groupLabelClass, secondaryButtonClass } from "@/components/ui";
 import {
   ANSWER_MAX, BONUS, BONUS_TITLE, ENGAGEMENT_ASK, ENGAGEMENT_LEVELS, GUIDE_TITLE, HABITS, LEADER_ROLES, RUBRIC, RUBRIC_LEVELS,
   SCENARIOS, SCENARIO_GROUPS, STARTER_GROUPS, findLesson, lessonLabel, lessonList, lessonProgram, programTitle,
@@ -47,9 +47,9 @@ export default async function LeadershipLessonPage({ params }: PageProps<"/playe
   return (
     <SectionShell title={lesson.title} subtitle={`${lessonLabel(lesson)} ${of} · ${lesson.part} · ${programTitle(lead.program)}`}>
       <div className="flex flex-col gap-10">
-        <Link href={leadershipHref(player.id)} className="-mt-2 self-start text-sm text-link hover:underline">
-          ← {light ? "Leadership Light" : "Leadership Guide"}
-        </Link>
+        <BackLink href={leadershipHref(player.id)} className="-mt-2">
+          {light ? "Leadership Light" : "Leadership Guide"}
+        </BackLink>
 
         <p className="max-w-3xl border-l-4 border-neon-edge pl-4 text-2xl leading-snug font-semibold text-ink sm:text-3xl">{lesson.bigIdea}</p>
 

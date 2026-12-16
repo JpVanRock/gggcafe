@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentUser, getMentor, getMentorAccess } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid, playerName } from "@/lib/softball";
-import { Disclosure, buttonStyles, groupLabelClass } from "@/components/ui";
+import { BackLink, buttonStyles, Disclosure, groupLabelClass } from "@/components/ui";
 import { FocusBoard, FocusControls, FocusForm, NoteForm, NotesThread, RemoveNote, type FocusItem, type MentorNote } from "@/components/mentor-work";
 import { addMentorFocus, addMentorNote, removeMentorFocus, removeMentorNote, setMentorFocus } from "../../actions";
 import { TrainingForm } from "../../mentor-client";
@@ -63,9 +63,9 @@ export default async function MentorTeamPage({ params }: PageProps<"/mentor/team
 
   return (
     <div className="flex flex-col gap-8">
-      <Link href="/mentor" className="self-start text-sm text-muted hover:text-ink">
-        ← My players
-      </Link>
+      <BackLink href="/mentor">
+        My players
+      </BackLink>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-sans text-xs tracking-[0.25em] text-pink-soft uppercase">Whole team · {roster.length} players</p>

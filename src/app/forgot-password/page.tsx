@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ForgotForm } from "./forgot-form";
 import { Logo } from "@/components/brand";
+import { BackLink } from "@/components/ui";
 import { CornerThemeToggle } from "@/components/theme-toggle";
 
 export const metadata: Metadata = { title: "Reset your password · GGG.Cafe" };
@@ -25,11 +26,9 @@ export default function ForgotPasswordPage() {
         <ForgotForm />
       </Suspense>
 
-      <p className="text-center text-sm text-muted">
-        <Link href="/login" className="text-pink-soft underline hover:text-ink">
-          Back to sign in
-        </Link>
-      </p>
+      <BackLink href="/login" className="mx-auto">
+        Back to sign in
+      </BackLink>
     </main>
   );
 }

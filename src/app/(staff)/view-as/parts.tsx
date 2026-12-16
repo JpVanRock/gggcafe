@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { requireStaffPage } from "@/lib/auth";
 import { formatLongDateAt } from "@/lib/dates";
 import type { ViewAccount } from "@/lib/view-as";
-import { buttonStyles, groupLabelClass } from "@/components/ui";
+import { BackLink, buttonStyles, groupLabelClass } from "@/components/ui";
 
 /** Admins only: anyone else gets a 404. */
 export async function requireAdminPage() {
@@ -43,9 +43,9 @@ export function ViewBanner({ who, role, children }: { who: string; role: "parent
 export function ViewToggle({ kind, current, coachHref, viewHref }: { kind: "parent" | "mentor"; current: "coach" | "view"; coachHref: string; viewHref: string | null }) {
   if (current === "view") {
     return (
-      <Link href={coachHref} className="self-start text-sm font-semibold text-link hover:underline">
-        <span aria-hidden="true">←</span> Back to the Coach view
-      </Link>
+      <BackLink href={coachHref}>
+        Back to the Coach view
+      </BackLink>
     );
   }
   const label = `Preview as ${kind}`;

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser, getMentor, getMentorAccess } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { Card, EmptyState } from "@/components/ui";
+import { BackLink, Card, EmptyState } from "@/components/ui";
 import { playerName } from "@/lib/softball";
 import { TrainingForm } from "../mentor-client";
 import { TrainingList, loadMentees, loadTraining, trainingGroups } from "../parts";
@@ -33,9 +32,9 @@ export default async function MentorTrainingPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <Link href="/mentor" className="self-start text-sm text-muted hover:text-ink">
-        <span aria-hidden="true">←</span> Mentor menu
-      </Link>
+      <BackLink href="/mentor">
+        Mentor menu
+      </BackLink>
       <header>
         <p className="font-sans text-xs tracking-[0.25em] text-pink-soft uppercase">Mentor menu</p>
         <h1 className="mt-1 text-4xl leading-none font-bold tracking-tight text-highlight uppercase sm:text-5xl">Training on their weeks</h1>

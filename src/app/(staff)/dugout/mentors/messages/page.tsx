@@ -16,7 +16,7 @@ import { ConversationPane, Inbox, InboxList, InboxPlaceholder } from "@/componen
 import { Live } from "@/components/live";
 import { MessageThread } from "@/components/message-thread";
 import { PillNav } from "@/components/pill-nav";
-import { RECENT_LIMIT, buttonStyles } from "@/components/ui";
+import { BackLink, buttonStyles, RECENT_LIMIT } from "@/components/ui";
 import { loadDugoutTeam } from "../../data";
 import { NoOwnTeam, TeamPicker } from "../../team-picker";
 import { removeMentorMessage } from "../actions";
@@ -102,9 +102,9 @@ export default async function MessageCenterPage({ searchParams }: PageProps<"/du
     <div className="flex flex-col gap-6">
       <TeamPicker teams={teams} current={team.id} basePath="/dugout/mentors/messages" />
       <div>
-        <Link href={`/dugout/mentors?team=${team.id}`} className="text-sm text-muted hover:text-ink">
-          <span aria-hidden="true">←</span> Mentors
-        </Link>
+        <BackLink href={`/dugout/mentors?team=${team.id}`}>
+          Mentors
+        </BackLink>
         <h2 className="text-3xl leading-tight font-bold tracking-tight text-highlight uppercase">Message center</h2>
         <p className="mt-1 max-w-3xl text-sm text-muted">
           Every conversation between {team.name}&apos;s players, their parents and their mentors, as they happen. Read only. Under each message: who was

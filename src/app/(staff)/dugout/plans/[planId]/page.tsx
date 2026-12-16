@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { canEdit, requireStaffPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/softball";
 import { canEditPlanRole } from "@/lib/roles";
-import { Card, sectionLabelClass, cardClass } from "@/components/ui";
+import { BackLink, Card, cardClass, sectionLabelClass } from "@/components/ui";
 import { emailConfigured } from "@/lib/email";
 import type { LibraryDrill } from "@/lib/dugout";
 import { loadCoachNames, loadCoachingStaff, loadPlanRoster, loadPracticePlan } from "@/lib/practice-plans";
@@ -67,9 +66,9 @@ export default async function PracticePlanPage({ params, searchParams }: PagePro
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={`/dugout/plans?team=${plan.team.id}`} className="text-sm text-muted hover:text-ink">
-        ← Practice plans · {plan.team.name}
-      </Link>
+      <BackLink href={`/dugout/plans?team=${plan.team.id}`}>
+        Practice plans · {plan.team.name}
+      </BackLink>
       {typeof shared === "string" && plan.status === "final" && <SharedBanner shared={shared} />}
       {editor && !mine && (
         <p className={`${cardClass("raised")} px-4 py-3 text-sm text-muted`}>

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePlayerPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -9,6 +8,7 @@ import { OutlineText, SpeedStripes } from "@/components/athletic";
 import { formatLongDate } from "@/lib/dates";
 import { isUuid } from "@/lib/softball";
 import { SectionShell } from "../../section-shell";
+import { BackLink } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Player Spotlight · GGG.Cafe" };
 
@@ -31,9 +31,9 @@ export default async function SpotlightPage({ params }: PageProps<"/players/[pla
   return (
     <SectionShell title="Player Spotlight" subtitle={s.team?.name}>
       <div className="flex flex-col gap-4">
-        <Link href={`/players/${playerId}/team#spotlight`} className="-mt-2 self-start text-sm text-link hover:underline">
-          ← Team page
-        </Link>
+        <BackLink href={`/players/${playerId}/team#spotlight`} className="-mt-2">
+          Team page
+        </BackLink>
         <article className="keep-night relative mx-auto w-full max-w-xl overflow-hidden rounded-2xl border-2 border-neon-edge bg-linear-to-br from-navy-950 via-navy-900 to-navy-950 p-6 sm:p-8">
           <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-linear-to-r from-pink via-pink to-neon" />
           {s.jersey && (

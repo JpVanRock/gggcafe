@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { dugoutCanEdit, requireDugoutPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/softball";
 import { ConfirmSubmit } from "@/components/confirm-submit";
-import { Card, pillButtonClass, pillOutlineClass, badgeClass, TableScroll, buttonStyles } from "@/components/ui";
+import { TableScroll, BackLink, badgeClass, buttonStyles, Card, pillButtonClass, pillOutlineClass } from "@/components/ui";
 import { formatLongDate } from "@/lib/dates";
 import { emailConfigured } from "@/lib/email";
 import { BASE_RUNNING_LABEL, HITTING_TYPE_LABEL, percent, pitcherOf, rate } from "@/lib/gameday";
@@ -49,9 +48,9 @@ export default async function LineupPage({ params, searchParams }: PageProps<"/d
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={`/dugout/gameday?team=${lineup.team.id}`} className="text-sm text-muted hover:text-ink">
-        ← GameDay · {lineup.team.name}
-      </Link>
+      <BackLink href={`/dugout/gameday?team=${lineup.team.id}`}>
+        GameDay · {lineup.team.name}
+      </BackLink>
       {typeof shared === "string" && lineup.status === "final" && (
         <p role="status" className="rounded-xl border border-neon-edge/60 bg-neon/10 px-4 py-3 text-sm font-semibold">
           {shared === "app" ? "Your email app opened with the lineup. Hit send there to share it." : `Emailed to ${n} coach${n === 1 ? "" : "es"} with the PDF attached.`}

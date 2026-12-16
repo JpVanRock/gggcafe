@@ -5,7 +5,7 @@
 // graded in the database through the same test flow as the other IQ tests.
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { buttonClass, secondaryButtonClass, eyebrowClass, cardClass } from "@/components/ui";
+import { BackLink, eyebrowClass, buttonClass, cardClass, secondaryButtonClass } from "@/components/ui";
 import { ProgressBar } from "@/components/progress-bar";
 import { ManagerAward } from "@/components/manager-award";
 import { PositionField, ScoreBox, ScoreVisual } from "@/components/scorebook";
@@ -283,9 +283,9 @@ export function ChapterRunner({
         </p>
         <h2 className="mt-1 font-display text-3xl font-bold tracking-wide text-highlight uppercase">{chapter.title}</h2>
       </div>
-      <Link href={iqHref} className="text-sm text-link hover:underline">
-        ← Softball IQ
-      </Link>
+      <BackLink href={iqHref}>
+        Softball IQ
+      </BackLink>
     </div>
   );
   const errorLine = error && (

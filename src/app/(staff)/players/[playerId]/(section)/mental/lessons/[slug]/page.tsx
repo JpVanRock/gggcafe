@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatLongDateAt } from "@/lib/dates";
 import { sessionBySlug } from "@/lib/mental";
 import { MENTAL_LESSONS, lessonBySlug, lessonNeighbors, lessonNumber, type LessonTool } from "@/lib/mental-lessons";
-import { Badge } from "@/components/ui";
+import { BackLink, Badge } from "@/components/ui";
 import { LessonCallout, LessonCompare, LessonPager, LessonPairs, LessonParagraphs, LessonPart, LessonSteps, LessonTakeaway } from "@/components/lesson-parts";
 import { PlanTChart } from "../../../../mental";
 import { CHAPTERS } from "@/lib/advanced-book";
@@ -68,9 +68,9 @@ export default async function MentalLessonPage({ params }: PageProps<"/players/[
     <SectionShell title={lesson.title} subtitle={`Mental GP · Lesson ${n} of ${MENTAL_LESSONS.length} · ${lesson.minutes} min`}>
       <div className="flex flex-col gap-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href={`${base}#lessons`} className="text-sm text-link hover:underline">
-            ← Mental GP
-          </Link>
+          <BackLink href={`${base}#lessons`}>
+            Mental GP
+          </BackLink>
           {done && work?.completed_at && <Badge tone="neon">Done · {formatLongDateAt(work.completed_at)}</Badge>}
         </div>
 

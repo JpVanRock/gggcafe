@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser, getMentor, getMentorAccess } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { pillQuietClass } from "@/components/ui";
+import { BackLink, pillQuietClass } from "@/components/ui";
 import { monthGrid, monthLabel, monthOf, shiftMonth } from "@/lib/dugout";
 import { playerName } from "@/lib/softball";
 import { todayISO } from "@/lib/dates";
@@ -46,9 +46,9 @@ export default async function MentorCalendarPage({ searchParams }: PageProps<"/m
   const link = (m: string) => `/mentor/calendar?month=${m}`;
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/mentor" className="self-start text-sm text-muted hover:text-ink">
-        <span aria-hidden="true">←</span> Mentor menu
-      </Link>
+      <BackLink href="/mentor">
+        Mentor menu
+      </BackLink>
       {teams.length > 0 && <TeamBoxes teams={teams} />}
       <CalendarView
         key={month}

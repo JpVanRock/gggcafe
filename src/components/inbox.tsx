@@ -3,7 +3,7 @@
 // the list fills the screen until you open a conversation, which then fills it, with a link back.
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CountBadge, eyebrowClass } from "@/components/ui";
+import { BackLink, eyebrowClass, CountBadge } from "@/components/ui";
 
 export type InboxItem = {
   key: string;
@@ -96,9 +96,9 @@ export function ConversationPane({
   return (
     <section aria-label={`${title}: ${tag}`} className="flex min-w-0 flex-col rounded-2xl border border-navy-700 bg-navy-900/70">
       <header className="flex flex-col gap-1 border-b border-navy-700 p-4">
-        <Link href={back.href} className="text-sm text-muted hover:text-ink lg:hidden">
-          <span aria-hidden="true">←</span> {back.label}
-        </Link>
+        <BackLink href={back.href} className="lg:hidden">
+          {back.label}
+        </BackLink>
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 className="font-display text-xl leading-tight font-bold tracking-wide text-highlight uppercase">{title}</h2>
           {aside}

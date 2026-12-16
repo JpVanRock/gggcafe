@@ -9,7 +9,7 @@ import { LeaderBadge } from "@/components/leader-badge";
 import { CoachSignOff, PlanForm } from "../../../../leadership-client";
 import { LeadershipClosed, leadershipContext, leadershipHref } from "../../../../leadership";
 import { SectionShell } from "../../../section-shell";
-import { groupLabelClass } from "@/components/ui";
+import { BackLink, groupLabelClass } from "@/components/ui";
 
 export const metadata: Metadata = { title: "My Leadership Plan · G3 Leadership Guide · GGG.Cafe" };
 
@@ -34,9 +34,9 @@ export default async function LeadershipPlanPage({ params }: PageProps<"/players
   return (
     <SectionShell title={light ? "My Leader Plan" : "My Leadership Plan"} subtitle={`${name} · ${programTitle(lead.program)}`}>
       <div className="flex flex-col gap-10">
-        <Link href={leadershipHref(player.id)} className="-mt-2 self-start text-sm text-link hover:underline">
-          ← {light ? "Leadership Light" : "Leadership Guide"}
-        </Link>
+        <BackLink href={leadershipHref(player.id)} className="-mt-2">
+          {light ? "Leadership Light" : "Leadership Guide"}
+        </BackLink>
 
         {!light && (
         <section>

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { OutlineText, SpeedStripes } from "@/components/athletic";
 import { TeamLogoMark } from "@/components/team-logo";
 import type { TeamLogo } from "@/lib/team-logos";
@@ -30,7 +29,7 @@ import { PlayerName } from "./player-name";
 import { MentorBanner } from "./mentor-messages";
 import type { MentorMessage } from "@/lib/message-photos";
 import { leadershipHref } from "./leadership";
-import { eyebrowClass } from "@/components/ui";
+import { BackLink, eyebrowClass } from "@/components/ui";
 import type { SwitchKey } from "@/lib/switchboard";
 
 /** The cafe-menu player dashboard: header, TWIS, then the menu boards. */
@@ -200,9 +199,9 @@ export function PlayerMenu({
     <div className="flex flex-col gap-12">
       <header className="relative overflow-hidden pt-2 text-center">
         {!isSelf && (
-          <Link href="/players" className="relative z-10 text-sm text-muted hover:text-ink sm:absolute sm:top-0 sm:left-0">
-            ← Players
-          </Link>
+          <BackLink href="/players" className="relative z-10 sm:absolute sm:top-0 sm:left-0">
+            Players
+          </BackLink>
         )}
         {/* her team's logo, top right, across from "← Players" (user, 2026-11-13; twice as big the same day, then 20%
             smaller, 2026-11-14): on its own row above her photo and name until the page is wide enough for it to sit

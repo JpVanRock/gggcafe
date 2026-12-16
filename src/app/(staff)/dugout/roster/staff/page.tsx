@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { isHeadCoach, requireStaffPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { Card, Disclosure, EmptyState, buttonClass, sectionLabelClass } from "@/components/ui";
+import { BackLink, buttonClass, Card, Disclosure, EmptyState, sectionLabelClass } from "@/components/ui";
 import { DUTY_PHASES, DUTY_PHASE_LABEL, STARTER_DUTIES } from "@/lib/staff-duties";
 import { loadDugoutTeam } from "../../data";
 import { NoOwnTeam, TeamPicker } from "../../team-picker";
@@ -33,9 +32,9 @@ export default async function StaffDutiesPage({ searchParams }: PageProps<"/dugo
 
   return (
     <div className="flex flex-col gap-8">
-      <Link href={`/dugout/roster?team=${team.id}`} className="text-sm text-muted hover:text-ink">
-        ← Roster · {team.name}
-      </Link>
+      <BackLink href={`/dugout/roster?team=${team.id}`}>
+        Roster · {team.name}
+      </BackLink>
       <TeamPicker teams={teams} current={team.id} basePath="/dugout/roster/staff" />
       <div>
         <h2 className="text-3xl leading-tight font-bold tracking-tight text-highlight uppercase">Staff duties & standards</h2>

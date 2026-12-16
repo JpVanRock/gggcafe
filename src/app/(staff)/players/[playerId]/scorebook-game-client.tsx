@@ -6,7 +6,7 @@
 // src/lib/scorebook-game.ts); nothing here names it until it's earned.
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { buttonClass, fieldClass, inputClass, secondaryButtonClass, eyebrowClass, cardClass } from "@/components/ui";
+import { BackLink, eyebrowClass, buttonClass, cardClass, fieldClass, inputClass, secondaryButtonClass } from "@/components/ui";
 import { ProgressBar } from "@/components/progress-bar";
 import { ScoreBox, ScoreSheet } from "@/components/scorebook";
 import { WorldSeriesTrophy } from "@/components/world-series-trophy";
@@ -327,9 +327,9 @@ export function GameRunner({
           {TEAMS.V.short} at {TEAMS.H.short}
         </h2>
       </div>
-      <Link href={gamesHref} className="text-sm text-link hover:underline">
-        ← All games
-      </Link>
+      <BackLink href={gamesHref}>
+        All games
+      </BackLink>
     </div>
   );
   const errorLine = error && (

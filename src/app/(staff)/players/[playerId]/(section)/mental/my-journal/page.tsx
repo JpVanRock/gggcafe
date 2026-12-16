@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getPlayerFeaturesOff, requirePlayerPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDay, todayISO } from "@/lib/dates";
 import { JOURNAL_BUCKET, formatSeconds } from "@/lib/journal";
-import { Badge, EmptyState, RECENT_LIMIT, ShowAllLink, eyebrowClass, groupLabelClass, buttonStyles } from "@/components/ui";
+import { BackLink, Badge, eyebrowClass, buttonStyles, groupLabelClass, EmptyState, RECENT_LIMIT, ShowAllLink } from "@/components/ui";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmSubmit } from "@/components/confirm-submit";
 import { loadPlayer } from "../../../section-data";
@@ -94,9 +93,9 @@ export default async function JournalPage({ params, searchParams }: PageProps<"/
   return (
     <SectionShell title="My Journal" subtitle={`Mental GP · ${access.isSelf ? "notes from your mentor sessions" : `${name}'s notes from mentor sessions`}`}>
       <div className="flex flex-col gap-10">
-        <Link href={`/players/${player.id}/mental`} className="self-start text-sm text-link hover:underline">
-          ← Mental GP
-        </Link>
+        <BackLink href={`/players/${player.id}/mental`}>
+          Mental GP
+        </BackLink>
         {access.isSelf && (
           <section className="flex flex-col gap-4">
             <div>

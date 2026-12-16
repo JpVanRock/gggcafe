@@ -1,8 +1,7 @@
 // The family menu's section pages (user, 2026-11-13): the family header, then "← Family menu" and
 // the section's title, media-day style, like a player's section pages.
-import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { Loading } from "@/components/ui";
+import { BackLink, Loading } from "@/components/ui";
 import { FamilyHeader } from "./header";
 
 export function FamilyShell({ children }: { children: ReactNode }) {
@@ -20,9 +19,9 @@ export function FamilyShell({ children }: { children: ReactNode }) {
 export function SectionTitle({ title, line, action, children }: { title: string; line?: ReactNode; action?: ReactNode; children?: ReactNode }) {
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/family" className="self-start text-sm text-muted hover:text-ink">
-        <span aria-hidden="true">←</span> Family menu
-      </Link>
+      <BackLink href="/family">
+        Family menu
+      </BackLink>
       <header>
         <p className="font-sans text-xs tracking-[0.25em] text-pink-soft uppercase">Family menu</p>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">

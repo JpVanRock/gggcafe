@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { canEdit, requireStaffPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -10,7 +9,7 @@ import { loadSignup, loadSignupNotes } from "@/lib/signup-data";
 import { SHEET_STATE_LABEL, clockLabel, rangeLabel, sheetState, signupPath } from "@/lib/signups";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmSubmit } from "@/components/confirm-submit";
-import { Badge, Card, Disclosure, TableScroll, tableClass, tdClass, thClass } from "@/components/ui";
+import { tableClass, TableScroll, BackLink, Badge, Card, tdClass, Disclosure, thClass } from "@/components/ui";
 import { deleteSignup, freeSignupSlot } from "../../signup-actions";
 import { ShareSignup, SignupWordsForm } from "../../signup-forms";
 
@@ -44,9 +43,9 @@ export default async function SignupPage({ params, searchParams }: PageProps<"/d
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={`/dugout/calendar?team=${signup.team_id}&month=${signup.on_date.slice(0, 7)}`} className="text-sm text-muted hover:text-ink">
-        ← Calendar{team ? ` · ${team.name}` : ""}
-      </Link>
+      <BackLink href={`/dugout/calendar?team=${signup.team_id}&month=${signup.on_date.slice(0, 7)}`}>
+        Calendar{team ? ` · ${team.name}` : ""}
+      </BackLink>
       {added && (
         <p role="status" className="rounded-xl border border-neon-edge/60 bg-neon/10 px-4 py-3 text-sm font-semibold">
           Added. It&apos;s on the team calendar and parents&apos; family pages. Copy the link or email it to the parents below.

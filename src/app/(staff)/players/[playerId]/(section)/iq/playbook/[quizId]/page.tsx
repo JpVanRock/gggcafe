@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePlayerPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -9,6 +8,7 @@ import { loadPlayer } from "../../../../section-data";
 import { loadTeamQuiz } from "../../../../playbook-data";
 import { TeamQuizRunner } from "../../../../playbook-client";
 import { SectionShell } from "../../../section-shell";
+import { BackLink } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Team Quiz · Softball IQ · GGG.Cafe" };
 
@@ -23,9 +23,9 @@ export default async function TeamQuizPage({ params }: PageProps<"/players/[play
   return (
     <SectionShell title={quiz.title} subtitle={`Team quiz · ${quiz.team}`}>
       <div className="flex flex-col gap-6">
-        <Link href={`/players/${player.id}/iq/playbook`} className="text-sm text-link hover:underline">
-          ← Team Playbook
-        </Link>
+        <BackLink href={`/players/${player.id}/iq/playbook`}>
+          Team Playbook
+        </BackLink>
         <TeamQuizRunner playerId={player.id} quizId={quiz.id} questions={quiz.questions} canAct={access.canAct} />
       </div>
     </SectionShell>

@@ -2,9 +2,8 @@
 
 // Throwing a scripted bullpen on her phone: one pitch at a time (type, target, intent,
 // count), tap Hit or Missed; at the end, her command by pitch type and Save.
-import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
-import { Field, FormMessage, buttonClass, fieldClass, inputClass, secondaryButtonClass } from "@/components/ui";
+import { BackLink, buttonClass, Field, fieldClass, FormMessage, inputClass, secondaryButtonClass } from "@/components/ui";
 import { ZoneGrid } from "@/components/zone-grid";
 import { INTENT_LABEL, commandByPitch, sessionPct, zoneLabel, type ResultPitch, type ScriptPitch } from "@/lib/bullpen";
 import { initialFormState } from "@/lib/form";
@@ -64,9 +63,9 @@ export function BullpenRunner({ playerId, scriptId, pitches, canEdit, backHref }
           </p>
         )}
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-        <Link href={backHref} className="text-sm text-link hover:underline">
-          ← Performance Training
-        </Link>
+        <BackLink href={backHref}>
+          Performance Training
+        </BackLink>
       </div>
     );
   }

@@ -1,9 +1,9 @@
 // Shown on a player's pages when her approved parent is viewing as her (user, 2026-11-12): what she
 // sees, read only. Nothing for anyone else.
-import Link from "next/link";
 import { ParentPlayerToggle, loadPlayerViews } from "@/components/parent-player-toggle";
 import { getCurrentUser, getMyChildIds, getMyPlayerIds } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { BackLink } from "@/components/ui";
 
 export async function ParentViewBanner({ playerId }: { playerId: string }) {
   const user = await getCurrentUser();
@@ -21,9 +21,9 @@ export async function ParentViewBanner({ playerId }: { playerId: string }) {
       {(await loadPlayerViews()).some((v) => v.playerId === playerId) ? (
         <ParentPlayerToggle current={playerId} />
       ) : (
-        <Link href="/family" className="font-semibold text-link hover:underline">
-          ← Family menu
-        </Link>
+        <BackLink href="/family">
+          Family menu
+        </BackLink>
       )}
     </div>
   );

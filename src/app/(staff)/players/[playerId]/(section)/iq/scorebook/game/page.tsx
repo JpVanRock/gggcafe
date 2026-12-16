@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requirePlayerPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { EmptyState } from "@/components/ui";
+import { BackLink, EmptyState } from "@/components/ui";
 import { ProgressBar } from "@/components/progress-bar";
 import { CHAPTER_COUNT } from "@/lib/scorebook";
 import { GAMES, GAME_COUNT, GAME_PLAYS, LEAGUE, gameStatuses, type GameStatus } from "@/lib/scorebook-game";
@@ -39,9 +39,9 @@ export default async function ScorebookGamesPage({ params }: PageProps<"/players
           <p className="font-sans text-xs tracking-widest text-pink-soft uppercase">How to Keep the Book · Extra credit</p>
           <h2 className="mt-1 font-display text-3xl font-bold tracking-wide text-highlight uppercase">Keep the book for real games</h2>
         </div>
-        <Link href={`/players/${player.id}/iq`} className="text-sm text-link hover:underline">
-          ← Softball IQ
-        </Link>
+        <BackLink href={`/players/${player.id}/iq`}>
+          Softball IQ
+        </BackLink>
       </div>
     </>
   );
