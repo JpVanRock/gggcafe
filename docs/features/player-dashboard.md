@@ -25,8 +25,9 @@
 - The top of her Goals page (user, 2026-11-10): "The Best Version of You" (`src/lib/best-version.ts`, the user's own
   framework in our words): four questions (the user's wording, 2026-12-15: what she loves about playing softball, what
   it will take to be the best athlete version of herself, what sacrifices she'll make for her goal, what it means to be a
-  good teammate; the notes under them unchanged, the keys too, so earlier answers stay), then the 15 Minutes a Day Personal Challenge (what she'll do on her off days, with ideas and the
-  SafetyNote). Answers in `player_best_version` (she and coaches write; view-only staff and her mentors read). Shown
+  good teammate; the first note asks why she's willing to work hard and compete, the others are the originals; the
+  keys are unchanged, so earlier answers stay), then the 15 Minutes a Day Personal Challenge (what she'll do on her off days, with ideas; no
+  SafetyNote there since 2026-12-15, user's call). Answers in `player_best_version` (she and coaches write; view-only staff and her mentors read). Shown
   read-only on the mentor's page.
 - Measurements on her Pop Report (user, 2026-11-10; `src/lib/measurements.ts`, `measurements.tsx`): one row per
   measurement, a column for each season of the softball year (Fall Season Sep-Nov, Winter Offseason Dec-Feb, Spring Season

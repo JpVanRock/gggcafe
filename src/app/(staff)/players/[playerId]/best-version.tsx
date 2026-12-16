@@ -21,7 +21,7 @@ function Answer({ name, value, canEdit, rows, ariaLabel }: { name: string; value
   return <textarea name={name} defaultValue={value} rows={rows} maxLength={BEST_VERSION_MAX} aria-label={ariaLabel} className={inputClass} />;
 }
 
-export function BestVersion({ playerId, answers, canEdit, safety }: { playerId: string; answers: BestVersionAnswers; canEdit: boolean; safety: React.ReactNode }) {
+export function BestVersion({ playerId, answers, canEdit }: { playerId: string; answers: BestVersionAnswers; canEdit: boolean }) {
   const [state, action] = useActionState(saveBestVersion, initialFormState);
   return (
     <section className="rounded-2xl border-2 border-pink bg-linear-to-br from-navy-950 via-navy-900 to-navy-800 p-5 sm:p-6" aria-labelledby="best-version">
@@ -65,7 +65,6 @@ export function BestVersion({ playerId, answers, canEdit, safety }: { playerId: 
           <div className="mt-3">
             <Answer name={CHALLENGE.key} value={answers[CHALLENGE.key] ?? ""} canEdit={canEdit} rows={3} ariaLabel={CHALLENGE.question} />
           </div>
-          <div className="mt-3">{safety}</div>
         </div>
 
         {canEdit && (

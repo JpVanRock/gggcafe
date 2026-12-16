@@ -10,7 +10,6 @@ import { GoalMethodSwitch } from "../../smart-client";
 import { firstName, loadPlayer } from "../../section-data";
 import { SectionShell } from "../section-shell";
 import { BestVersion } from "../../best-version";
-import { SafetyNote } from "@/components/legal";
 import type { BestVersionAnswers } from "@/lib/best-version";
 
 export const metadata: Metadata = { title: "Goals · GGG.Cafe" };
@@ -35,7 +34,6 @@ export default async function GoalsPage({ params }: PageProps<"/players/[playerI
           playerId={player.id}
           answers={(best?.answers ?? {}) as BestVersionAnswers}
           canEdit={access.canAct}
-          safety={<SafetyNote audience="player" />}
         />
         <GoalMethodSwitch playerId={player.id} method={method} canEdit={access.canAct} />
         {method === "smart" ? (

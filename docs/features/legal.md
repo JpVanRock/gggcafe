@@ -32,7 +32,8 @@ the release for minors, the under-13 consent and the dispute terms.
   new-routine form; the printed practice plan's footer. The Drill Library shows it without the "Terms, section 4" link
   (user, 2026-11-12; `termsLink={false}`). `RewardsNote` on the Leaderboard and the
   Trophy Room (`SectionShell` takes a `notice`); neither shows the "Terms, section 7" link any more (user,
-  2026-11-16: the Trophy Room, then the Leaderboard; `termsLink={false}`). New workout or reward pages get the same notes.
+  2026-11-16: the Trophy Room, then the Leaderboard; `termsLink={false}`). New workout or reward pages get the same notes,
+  except the Goals page's 15 Minutes a Day Personal Challenge (user, 2026-12-15: "Remove the train smart disclosure").
 
 ## Agreeing, and asking again
 - `public.terms_acceptances` (migration 20261109160000): one row per account and version, stamped

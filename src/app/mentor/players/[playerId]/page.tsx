@@ -276,7 +276,7 @@ export default async function MentorPlayerPage({ params, searchParams }: PagePro
 
       {!off.has("mentor.goals") && (
         <Panel id="goals" title={`${first}'s Goals`}>
-          <BestVersion playerId={player.id} answers={(best?.answers ?? {}) as BestVersionAnswers} canEdit={false} safety={null} />
+          <BestVersion playerId={player.id} answers={(best?.answers ?? {}) as BestVersionAnswers} canEdit={false} />
           <p className="-mt-2 font-sans text-xs tracking-[0.2em] text-pink-soft uppercase">{GOAL_METHOD_LABEL[method]}</p>
           {method === "smart" ? (
             <SmartGoalsPanel playerId={player.id} goals={smartGoals} metrics={pop.metrics} metricOptions={metricOptions} canEdit={false} />
