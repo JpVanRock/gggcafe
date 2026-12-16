@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isHeadCoach, requireStaffPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatLongDateAt } from "@/lib/dates";
 import { COACH_MODULES, moduleBySlug, moduleNeighbors, moduleNumber } from "@/lib/coach-training";
 import { lessonBySlug, lessonNumber } from "@/lib/mental-lessons";
-import { Badge, TableScroll, tableClass, tdClass, thClass } from "@/components/ui";
+import { BackLink, Badge, TableScroll, tableClass, tdClass, thClass } from "@/components/ui";
 import { LessonCallout, LessonPager, LessonParagraphs, LessonPart, LessonSteps, LessonTakeaway } from "@/components/lesson-parts";
 import { loadDugoutTeam } from "../../../data";
 import { NoOwnTeam } from "../../../team-picker";
@@ -45,9 +44,9 @@ export default async function CoachModulePage({ params, searchParams }: PageProp
       <article className="flex flex-col gap-8 rounded-2xl border border-navy-700 bg-navy-900/70 p-5 sm:p-8">
         <header className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link href={`/dugout/training/coach${q}`} className="text-sm text-link hover:underline">
-              ← Coach training
-            </Link>
+            <BackLink href={`/dugout/training/coach${q}`}>
+              Coach training
+            </BackLink>
             {work?.completed_at && <Badge tone="neon">Done · {formatLongDateAt(work.completed_at)}</Badge>}
           </div>
           <div>
