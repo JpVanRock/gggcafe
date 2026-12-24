@@ -72,7 +72,7 @@ function TagChips({
 
 /** Coaches and parents: add a batch of photos with one caption, day and set of tags. */
 function AddPhotos({ data, onDone }: { data: YearbookData; onDone: () => void }) {
-  const [files, setFiles] = useState<{ file: File; preview: string }[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
   const [caption, setCaption] = useState("");
   const [takenOn, setTakenOn] = useState("");
   const [tags, setTags] = useState<string[]>([]);
@@ -80,8 +80,6 @@ function AddPhotos({ data, onDone }: { data: YearbookData; onDone: () => void })
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [, startTransition] = useTransition();
-
-  useEffect(() => () => files.forEach((f) => URL.revokeObjectURL(f.preview)), [files]);
 
   async function upload() {
     if (!data.season) return setError("This team has no season yet.");
@@ -93,7 +91,7 @@ function AddPhotos({ data, onDone }: { data: YearbookData; onDone: () => void })
     try {
       for (let i = 0; i < files.length; i++) {
         setStatus(`Uploading ${i + 1} of ${files.length}…`);
-        const [full, thumb] = await Promise.all([shrink(files[i].file, FULL_SIDE), shrink(files[i].file, THUMB_SIDE)]);
+        const [full, thumb] = await Promise.all([shrink(files[i], FULL_SIDE), shrink(files[i], THUMB_SIDE)]);
         const paths = photoPaths(data.team.id, data.season.id, Date.now(), Math.random().toString(36).slice(2, 10));
         const [a, b] = await Promise.all([
           supabase.storage.from(YEARBOOK_BUCKET).upload(paths.path, full.blob, { contentType: "image/jpeg" }),
@@ -132,18 +130,10 @@ function AddPhotos({ data, onDone }: { data: YearbookData; onDone: () => void })
           className="sr-only"
           onChange={(e) => {
             const picked = [...(e.target.files ?? [])].filter((f) => f.type.startsWith("image/")).slice(0, 40);
-            setFiles(picked.map((file) => ({ file, preview: URL.createObjectURL(file) })));
+            setFiles(picked);
           }}
         />
       </label>
-      {files.length > 0 && (
-        <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-8">
-          {files.map((f) => (
-            // eslint-disable-next-line @next/next/no-img-element -- local preview before upload
-            <img key={f.preview} src={f.preview} alt="" className="aspect-square w-full rounded-md object-cover" />
-          ))}
-        </div>
-      )}
       <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
         <input value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={CAPTION_MAX} placeholder="Caption (optional): Senior Night, the walk-off…" aria-label="Caption" className={inputClass} />
         <input type="date" value={takenOn} onChange={(e) => setTakenOn(e.target.value)} aria-label="Day they were taken" className={inputClass} />
